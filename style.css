@@ -214,15 +214,15 @@ form input,form select{width:100%;min-height:46px;padding:0 14px;border-radius:1
 
 
 /* the kitchen: the illustration with live numbers on top */
-.scene{position:relative;width:100%;max-width:calc((100dvh - 110px) * .616);margin:2px auto 0;border-radius:5.4% / 3.3%;overflow:hidden;line-height:0;-webkit-user-select:none;user-select:none}
+.scene{position:relative;width:100%;max-width:calc((100dvh - 110px) * .614);margin:2px auto 0;border-radius:5.4% / 3.3%;overflow:hidden;line-height:0;-webkit-user-select:none;user-select:none}
 .scene img{display:block;width:100%;height:auto;pointer-events:none}
 .scene .over{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:none}
 .scene .hot{fill:transparent;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .scene .hot:active{fill:rgba(255,255,255,.18)}
 .scene .hot:focus-visible{stroke:var(--pine);stroke-width:5}
-.s-t{font-family:var(--font-head);font-weight:800;font-size:34px;fill:#4B2410;dominant-baseline:central;pointer-events:none}
-.s-n{font-size:40px}
+.s-t{font-family:var(--font-head);font-weight:800;font-size:39px;fill:#4B2410;dominant-baseline:central;pointer-events:none}
+.s-n{font-size:46px}
 .s-badge{pointer-events:none}
-.s-badge circle{fill:#D4270B;stroke:#fff;stroke-width:4}
-.s-badge text{font-family:var(--font);font-weight:800;font-size:34px;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.s-badge circle{fill:#D4270B;stroke:#fff;stroke-width:5}
+.s-badge text{font-family:var(--font);font-weight:800;font-size:38px;fill:#fff;text-anchor:middle;dominant-baseline:central}
 

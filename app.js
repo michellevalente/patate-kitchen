@@ -2,7 +2,8 @@
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var PLACES = { fridge: 'Fridge', freezer: 'Freezer', pantry: 'Pantry' };
+  var PLACES = { fridge: 'Fridge', freezer: 'Freezer', pantry: 'Pantry', produce: 'Produce' };
+  var PLACE_NOUN = { fridge: 'fridge', freezer: 'freezer', pantry: 'pantry', produce: 'fruit and veg drawer' };
 
   var cfg = window.KITCHEN_CONFIG || {};
   var sb = null;
@@ -164,6 +165,7 @@
     home: '<img src="mascot.png" alt="">',
     fridge: '<svg viewBox="0 0 56 56"><rect x="14" y="5" width="28" height="46" rx="8" fill="#E4F0F5" stroke="#6F94A8" stroke-width="2.5"/><path d="M14 23H42" stroke="#6F94A8" stroke-width="2.5"/><rect x="34" y="11" width="3" height="8" rx="1.5" fill="#6F94A8"/><rect x="34" y="29" width="3" height="10" rx="1.5" fill="#6F94A8"/><path d="M47 8l3-4M51 14l4-1" stroke="#D4673A" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
     freezer: '<svg viewBox="0 0 56 56"><rect x="7" y="12" width="42" height="32" rx="8" fill="#E4F0F5" stroke="#6F94A8" stroke-width="2.5"/><path d="M28 19v18M20 23l16 10M20 33l16-10" stroke="#6F94A8" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>',
+    produce: '<svg viewBox="0 0 56 56"><path d="M28 46V30" stroke="#6E8F3A" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M28 32C16 32 9 24 9 13c12 0 19 7 19 19z" fill="#8DB447" stroke="#5E7F2C" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 36c0-10 6-17 19-17 0 11-7 17-19 17z" fill="#A5C85C" stroke="#5E7F2C" stroke-width="2.5" stroke-linejoin="round"/></svg>',
     pantry: '<svg viewBox="0 0 56 56"><rect x="9" y="20" width="24" height="30" rx="6" fill="#F2B84B" stroke="#C98A1E" stroke-width="2.5"/><rect x="11" y="13" width="20" height="9" rx="3" fill="#C98A1E"/><rect x="31" y="30" width="18" height="20" rx="5" fill="#E4694A" stroke="#B84A2E" stroke-width="2.5"/><rect x="33" y="24" width="14" height="8" rx="3" fill="#B84A2E"/><path d="M46 10l3-4M50 16l4-1" stroke="#D4673A" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>'
   };
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -238,7 +240,7 @@
     $('#list').innerHTML = CATS.filter(function (c) { return groups[c[0]]; }).map(function (c) {
       return '<li class="group"><h3 class="group-title">' + catIcon(c[0]) + '<span>' + c[1] + '</span><span class="group-count">' + groups[c[0]].length + '</span></h3>' +
         '<ul class="group-list">' + groups[c[0]].map(itemRow).join('') + '</ul></li>';
-    }).join('') || '<li class="empty-filter"><span class="art empty-art">' + ART[view] + '</span><p class="empty-title">Nothing here yet</p><p class="muted">Add food to keep track of what\'s in your ' + PLACES[view].toLowerCase() + '.</p></li>';
+    }).join('') || '<li class="empty-filter"><span class="art empty-art">' + ART[view] + '</span><p class="empty-title">Nothing here yet</p><p class="muted">Add food to keep track of what\'s in your ' + PLACE_NOUN[view] + '.</p></li>';
   }
 
   /* ---------- moving between the kitchen and a place ---------- */
@@ -281,12 +283,12 @@
 
   /* ---------- ask Claude for a dish ---------- */
   function dishPrompt() {
-    var order = ['fridge', 'freezer', 'pantry'];
+    var order = ['fridge', 'freezer', 'pantry', 'produce'];
     var lines = [];
     order.forEach(function (p) {
       var list = sorted(items.filter(function (i) { return i.place === p; }));
       if (!list.length) return;
-      lines.push(PLACES[p] + ':');
+      lines.push((p === 'produce' ? 'Fruit and veg' : PLACES[p]) + ':');
       list.forEach(function (it) {
         var n = daysLeft(it.expiry), note = '';
         if (n !== null) note = n < 0 ? ' (expired)' : n <= 3 ? ' (use within ' + (n === 0 ? 'today' : n + ' day' + (n === 1 ? '' : 's')) + ')' : ' (use by ' + it.expiry + ')';
@@ -518,7 +520,7 @@
   });
   /* ---------- one Add button ---------- */
   function openChoice() {
-    $('#choice-place').textContent = view === 'home' ? 'the kitchen' : 'the ' + PLACES[view].toLowerCase();
+    $('#choice-place').textContent = view === 'home' ? 'the kitchen' : 'the ' + PLACE_NOUN[view];
     $('#add-choice').hidden = false;
   }
   function closeChoice() { $('#add-choice').hidden = true; }

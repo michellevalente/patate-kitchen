@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
 
@@ -71,20 +71,20 @@
   <!-- Home: the kitchen drawing -->
   <div id="home">
     <div id="kitchen-map" class="scene" role="group" aria-label="Your kitchen">
-      <img src="scene.jpg?v=36" alt="" width="768" height="1246" draggable="false">
-      <svg class="over" viewBox="0 0 768 1246" aria-hidden="false">
-        <rect class="hot" data-place="fridge" role="button" tabindex="0" aria-label="Open the fridge" x="38" y="300" width="340" height="574" rx="40"/>
-        <rect class="hot" data-place="freezer" role="button" tabindex="0" aria-label="Open the freezer" x="38" y="872" width="340" height="206" rx="40"/>
-        <rect class="hot" data-place="pantry" role="button" tabindex="0" aria-label="Open the pantry" x="388" y="300" width="342" height="786" rx="40"/>
-        <text class="s-t" x="178" y="682" textLength="100" lengthAdjust="spacingAndGlyphs">Fridge</text>
-        <text class="s-t s-n" x="300" y="682" id="km-count-fridge"></text>
-        <text class="s-t" x="172" y="984" textLength="114" lengthAdjust="spacingAndGlyphs">Freezer</text>
-        <text class="s-t s-n" x="302" y="984" id="km-count-freezer"></text>
-        <text class="s-t" x="515" y="807" textLength="103" lengthAdjust="spacingAndGlyphs">Pantry</text>
-        <text class="s-t s-n" x="637" y="807" id="km-count-pantry"></text>
-        <g class="s-badge" id="km-badge-fridge"><circle cx="315" cy="626" r="29"/><text x="315" y="627"></text></g>
-        <g class="s-badge" id="km-badge-freezer"><circle cx="313" cy="931" r="29"/><text x="313" y="932"></text></g>
-        <g class="s-badge" id="km-badge-pantry"><circle cx="648" cy="758" r="29"/><text x="648" y="759"></text></g>
+      <img src="scene.jpg?v=40" alt="" width="878" height="1431" draggable="false">
+      <svg class="over" viewBox="0 0 878 1431">
+        <rect class="hot" data-place="fridge" role="button" tabindex="0" aria-label="Open the fridge" x="38" y="346" width="395" height="663" rx="44"/>
+        <rect class="hot" data-place="freezer" role="button" tabindex="0" aria-label="Open the freezer" x="38" y="1009" width="395" height="232" rx="44"/>
+        <rect class="hot" data-place="pantry" role="button" tabindex="0" aria-label="Open the pantry" x="436" y="301" width="408" height="560" rx="44"/>
+        <rect class="hot" data-place="produce" role="button" tabindex="0" aria-label="Open the fruit and veg" x="436" y="861" width="408" height="380" rx="44"/>
+        <text class="s-t" x="204" y="788" textLength="109" lengthAdjust="spacingAndGlyphs">Fridge</text><text class="s-t s-n" x="343" y="788" id="km-count-fridge"></text>
+        <text class="s-t" x="197" y="1131" textLength="128" lengthAdjust="spacingAndGlyphs">Freezer</text><text class="s-t s-n" x="343" y="1131" id="km-count-freezer"></text>
+        <text class="s-t" x="597" y="818" textLength="107" lengthAdjust="spacingAndGlyphs">Pantry</text><text class="s-t s-n" x="722" y="818" id="km-count-pantry"></text>
+        <text class="s-t" x="574" y="1157" textLength="133" lengthAdjust="spacingAndGlyphs">Produce</text><text class="s-t s-n" x="720" y="1157" id="km-count-produce"></text>
+        <g class="s-badge" id="km-badge-fridge"><circle cx="358" cy="721" r="31"/><text x="358" y="722"></text></g>
+        <g class="s-badge" id="km-badge-freezer"><circle cx="358" cy="1071" r="31"/><text x="358" y="1072"></text></g>
+        <g class="s-badge" id="km-badge-pantry"><circle cx="740" cy="769" r="31"/><text x="740" y="770"></text></g>
+        <g class="s-badge" id="km-badge-produce"><circle cx="768" cy="1109" r="31"/><text x="768" y="1110"></text></g>
       </svg>
     </div>
 
@@ -193,6 +193,7 @@
             <option value="fridge">Fridge</option>
             <option value="freezer">Freezer</option>
             <option value="pantry">Pantry</option>
+            <option value="produce">Produce</option>
           </select>
         </div>
       </div>
@@ -228,6 +229,6 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=36"></script>
+<script src="app.js?v=37"></script>
 </body>
 </html>
