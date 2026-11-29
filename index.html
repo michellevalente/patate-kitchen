@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 
@@ -55,6 +55,9 @@
       <h1 id="page-title">Patate's Kitchen</h1>
       <p id="summary" class="summary"></p>
     </div>
+    <button id="ask-claude" class="soon-btn ask-icon" type="button" aria-label="What can I cook? Ask Claude" title="What can I cook? Ask Claude">
+      <svg viewBox="0 0 24 24"><path d="M10 4l1.9 5.1L17 11l-5.1 1.9L10 18l-1.9-5.1L3 11l5.1-1.9zM18.5 3l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
+    </button>
     <button id="soon-btn" class="soon-btn" type="button" aria-label="Eat soon" title="Eat soon">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7.5"/><path d="M9.5 2.5h5M12 2.5v4M12 14V10M18.2 7l1.6-1.6"/></svg>
       <span id="soon-n" class="soon-n" hidden></span>
@@ -68,7 +71,7 @@
   <!-- Home: the kitchen drawing -->
   <div id="home">
     <div id="kitchen-map" class="scene" role="group" aria-label="Your kitchen">
-      <img src="scene.jpg?v=33" alt="" width="768" height="1246" draggable="false">
+      <img src="scene.jpg?v=34" alt="" width="768" height="1246" draggable="false">
       <svg class="over" viewBox="0 0 768 1246" aria-hidden="false">
         <rect class="hot" data-place="fridge" role="button" tabindex="0" aria-label="Open the fridge" x="38" y="300" width="340" height="574" rx="40"/>
         <rect class="hot" data-place="freezer" role="button" tabindex="0" aria-label="Open the freezer" x="38" y="872" width="340" height="206" rx="40"/>
@@ -85,10 +88,6 @@
       </svg>
     </div>
 
-    <button id="ask-claude" class="ask-btn" type="button">
-      <svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>
-      What can I cook?
-    </button>
     <div id="empty" class="empty" hidden>
       <p class="empty-title">Your kitchen is empty</p>
       <p class="muted">Tap <b>Add</b> to scan or type your first food.</p>
@@ -229,6 +228,6 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>
