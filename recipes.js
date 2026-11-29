@@ -115,6 +115,8 @@
     ['bread', ['bread', 'baguette', 'crusty bread', 'white bread', 'pita bread', 'naan bread', 'rye bread', 'sourdough'], ['pain', 'baguette', 'pain de mie', 'pita'], ['breadcrumbs', 'epice', 'chapelure', 'flour', 'fruit']],
     ['breadcrumbs', ['breadcrumbs', 'panko'], ['chapelure', 'panko'], []],
     ['tortillas', ['tortillas', 'flour tortilla', 'corn tortillas'], ['tortilla', 'wrap'], ['chips']],
+    ['pizza dough', ['pizza dough', 'pizza crust', 'pizza base'], ['pate a pizza', 'pate pizza'], []],
+    ['hummus', ['hummus'], ['houmous', 'hummus', 'houmos'], []],
     ['pastry', ['puff pastry', 'filo pastry', 'phyllo dough', 'shortcrust pastry'], ['pate feuilletee', 'pate brisee', 'pate filo', 'pate sablee'], []],
     ['couscous', ['couscous'], ['couscous', 'semoule'], []],
     ['lentils', ['lentils', 'brown lentils', 'french lentils', 'red lentils'], ['lentille'], []],
@@ -244,7 +246,7 @@
   function kitchen() {
     return (window.kitchenItems || []).filter(function (it) { return Number(it.quantity) > 0; }).map(function (it) {
       var n = norm(it.name);
-      if (READY_MADE.test(n) && !/ rape /.test(n)) return { item: it, n: n, concepts: [], days: daysLeft(it.expiry), w: 0, ready: true };
+      if (READY_MADE.test(n) && !/ rape | pate a pizza | pate pizza /.test(n)) return { item: it, n: n, concepts: [], days: daysLeft(it.expiry), w: 0, ready: true };
       var d = daysLeft(it.expiry);
       return { item: it, n: n, concepts: conceptsOf(n, false), days: d, w: weight(d) };
     });
