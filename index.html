@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 
@@ -68,7 +68,7 @@
   <!-- Home: the kitchen drawing -->
   <div id="home">
     <div id="kitchen-map" class="scene" role="group" aria-label="Your kitchen">
-      <img src="scene.jpg?v=32" alt="" width="768" height="1246" draggable="false">
+      <img src="scene.jpg?v=33" alt="" width="768" height="1246" draggable="false">
       <svg class="over" viewBox="0 0 768 1246" aria-hidden="false">
         <rect class="hot" data-place="fridge" role="button" tabindex="0" aria-label="Open the fridge" x="38" y="300" width="340" height="574" rx="40"/>
         <rect class="hot" data-place="freezer" role="button" tabindex="0" aria-label="Open the freezer" x="38" y="872" width="340" height="206" rx="40"/>
@@ -85,6 +85,10 @@
       </svg>
     </div>
 
+    <button id="ask-claude" class="ask-btn" type="button">
+      <svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>
+      What can I cook?
+    </button>
     <div id="empty" class="empty" hidden>
       <p class="empty-title">Your kitchen is empty</p>
       <p class="muted">Tap <b>Add</b> to scan or type your first food.</p>
@@ -225,6 +229,6 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>

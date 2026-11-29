@@ -278,6 +278,34 @@
   });
   $('#list').addEventListener('click', editFrom);
 
+
+  /* ---------- ask Claude for a dish ---------- */
+  function dishPrompt() {
+    var order = ['fridge', 'freezer', 'pantry'];
+    var lines = [];
+    order.forEach(function (p) {
+      var list = sorted(items.filter(function (i) { return i.place === p; }));
+      if (!list.length) return;
+      lines.push(PLACES[p] + ':');
+      list.forEach(function (it) {
+        var n = daysLeft(it.expiry), note = '';
+        if (n !== null) note = n < 0 ? ' (expired)' : n <= 3 ? ' (use within ' + (n === 0 ? 'today' : n + ' day' + (n === 1 ? '' : 's')) + ')' : ' (use by ' + it.expiry + ')';
+        lines.push('- ' + it.name + ' x' + (+it.quantity) + note);
+      });
+    });
+    return "Suggest 3 dinner ideas for tonight using what I have in my kitchen. Use the items that expire soonest first, keep it simple, and tell me if I need to buy anything small.\n\n" +
+      "Who is eating: one of us eats meat but no cheese; the other eats no meat but does eat fish and seafood. Please make dishes that work for both, or give an easy variation for each.\n" +
+      "Appliances: oven, hob, air fryer, toaster, croque machine, hand mixer, microwave.\n\n" +
+      "What I have:\n" + (lines.join('\n') || '(nothing yet)');
+  }
+  window.kitchenDishPrompt = dishPrompt;
+  $('#ask-claude').addEventListener('click', function () {
+    var text = dishPrompt();
+    try { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {}); } catch (e) {}
+    toast('Opening Claude… if the text is not there, paste it.');
+    window.open('https://claude.ai/new?q=' + encodeURIComponent(text), '_blank');
+  });
+
   /* ---------- scanner ---------- */
   $('#scan-close').addEventListener('click', closeScanner);
   $('#scan-type').addEventListener('click', function () {

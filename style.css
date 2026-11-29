@@ -225,3 +225,8 @@ form input,form select{width:100%;min-height:46px;padding:0 14px;border-radius:1
 .s-badge{pointer-events:none}
 .s-badge circle{fill:#D4270B;stroke:#fff;stroke-width:4}
 .s-badge text{font-family:var(--font);font-weight:800;font-size:34px;fill:#fff;text-anchor:middle;dominant-baseline:central}
+
+/* ask Claude for a dish */
+.ask-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:calc((100dvh - 110px) * .616);min-height:48px;margin:12px auto 0;border:2px solid var(--gold);border-radius:999px;background:var(--card);color:var(--gold);font-weight:800;font-size:16px}
+.ask-btn svg{width:20px;height:20px;stroke-width:2.2}
+.ask-btn:active{background:var(--gold-soft)}
