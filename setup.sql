@@ -26,3 +26,5 @@ create policy "Only our household" on public.items
 
 -- Live updates: when one of you adds something, the other phone updates by itself.
 alter publication supabase_realtime add table public.items;
+
+alter table public.items add column if not exists category text;

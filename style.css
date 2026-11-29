@@ -3,6 +3,10 @@
   --accent:#1F6B4F;--accent-ink:#FFFFFF;--accent-soft:#E2F0E9;
   --warn:#9A5B00;--warn-soft:#FBEBCF;--bad:#B3261E;--bad-soft:#FBE0DD;
   --radius:18px;
+  --c-produce:#E3F1DC;--c-produce-ink:#3E7A2A;--c-protein:#DDEBF6;--c-protein-ink:#2C6290;
+  --c-dairy:#FBF1CF;--c-dairy-ink:#8A6A00;--c-meals:#FCE3D3;--c-meals-ink:#A2501C;
+  --c-pantry:#EFE6DA;--c-pantry-ink:#7A5B36;--c-sweets:#F8DFEA;--c-sweets-ink:#9B3463;
+  --c-drinks:#D8F0EE;--c-drinks-ink:#1F7068;--c-other:#ECEAE6;--c-other-ink:#6E685F;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
   color-scheme:light;
 }
@@ -10,6 +14,10 @@
   --bg:#141311;--card:#1E1C19;--ink:#F2EEE7;--ink-2:#A39B8F;--line:#33302B;
   --accent:#5FC59A;--accent-ink:#0E1F18;--accent-soft:#1D3A2E;
   --warn:#F2B860;--warn-soft:#3A2B12;--bad:#FF8E85;--bad-soft:#40201D;
+  --c-produce:#22331C;--c-produce-ink:#9ED486;--c-protein:#1C2A36;--c-protein-ink:#8EC0EA;
+  --c-dairy:#352E16;--c-dairy-ink:#EBCB67;--c-meals:#3A261A;--c-meals-ink:#F2A574;
+  --c-pantry:#30281F;--c-pantry-ink:#D3B48C;--c-sweets:#3A2030;--c-sweets-ink:#F09CC3;
+  --c-drinks:#173331;--c-drinks-ink:#7DD6CC;--c-other:#2A2825;--c-other-ink:#A39B8F;
   color-scheme:dark;
 }}
 *{box-sizing:border-box}
@@ -161,3 +169,42 @@ form input,form select{width:100%;min-height:50px;padding:0 14px;border-radius:1
 
 .r-ver{font-size:12px;font-weight:700;color:var(--accent)}
 .r-card img.nophoto,.rc-img.nophoto{background:linear-gradient(135deg,var(--accent-soft),var(--line))}
+
+/* title */
+.top h1{font-size:30px}
+
+/* eat soon */
+.soon-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 6px;margin:2px 0 14px;box-shadow:inset 4px 0 0 var(--warn)}
+.soon-title{font-size:17px;font-weight:800;margin:0 0 6px;color:var(--warn)}
+.soon-list{list-style:none;margin:0;padding:0}
+.soon-list li+li{border-top:1px solid var(--line)}
+.soon-item{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border:0;background:none;text-align:left;color:inherit;font:inherit}
+.soon-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.soon-when{font-size:13px;font-weight:800;color:var(--warn);white-space:nowrap}
+.soon-item.today .soon-when,.soon-item.expired .soon-when{color:var(--bad)}
+.thumb.small{width:40px;height:40px;border-radius:10px}
+
+/* groups */
+.list{gap:18px}
+.group{list-style:none}
+.group-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;margin:0 0 8px}
+.group-title .cat-icon{width:30px;height:30px;border-radius:9px}
+.group-title .cat-icon svg{width:18px;height:18px}
+.group-count{margin-left:auto;font-size:13px;font-weight:700;color:var(--ink-2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.group-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.empty-filter{list-style:none;text-align:center;padding:30px 0}
+
+/* food type icons */
+.cat-icon{width:100%;height:100%;display:grid;place-items:center;border-radius:inherit}
+.cat-icon svg{width:26px;height:26px;stroke-width:1.8}
+.thumb.small .cat-icon svg{width:20px;height:20px}
+.cat-produce{background:var(--c-produce);color:var(--c-produce-ink)}
+.cat-protein{background:var(--c-protein);color:var(--c-protein-ink)}
+.cat-dairy{background:var(--c-dairy);color:var(--c-dairy-ink)}
+.cat-meals{background:var(--c-meals);color:var(--c-meals-ink)}
+.cat-pantry{background:var(--c-pantry);color:var(--c-pantry-ink)}
+.cat-sweets{background:var(--c-sweets);color:var(--c-sweets-ink)}
+.cat-drinks{background:var(--c-drinks);color:var(--c-drinks-ink)}
+.cat-other{background:var(--c-other);color:var(--c-other-ink)}
+.thumb:has(.cat-icon){border-color:transparent}
+#save-next{margin-top:8px}

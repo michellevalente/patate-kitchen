@@ -1,6 +1,6 @@
 {
-  "name": "Our Kitchen",
-  "short_name": "Kitchen",
+  "name": "Patate's kitchen",
+  "short_name": "Patate",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

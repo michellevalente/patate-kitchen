@@ -34,7 +34,52 @@
     return '<span class="tag ok">' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</span>';
   }
   function nsBadge(g) { g = String(g || '').toLowerCase(); return /^[a-e]$/.test(g) ? '<span class="ns ns-' + g + '" title="Nutri-Score ' + g.toUpperCase() + '">' + g.toUpperCase() + '</span>' : ''; }
-  function thumb(it) { return it.image_url ? '<img src="' + esc(it.image_url) + '" alt="" loading="lazy">' : '<span>' + esc((it.name || '?').charAt(0).toUpperCase()) + '</span>'; }
+  /* ---------- types of food ---------- */
+  var CATS = [
+    ['produce', 'Fruit & veg', '<path d="M12 8c-3-3-7-1-7 4s3 9 7 9 7-4 7-9-4-7-7-4z"/><path d="M12 8c0-2 1-4 3-5"/>'],
+    ['protein', 'Meat & fish', '<path d="M3 12c3-5 10-6 14 0-4 6-11 5-14 0z"/><path d="M17 12l4-3v6z"/>'],
+    ['dairy', 'Dairy & eggs', '<path d="M8 3h8v3l2 3v12H6V9l2-3z"/><path d="M6 9h12"/>'],
+    ['meals', 'Ready meals', '<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>'],
+    ['pantry', 'Pantry', '<path d="M8 3h8v3H8z"/><path d="M7 6h10a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/><path d="M6 11h12"/>'],
+    ['sweets', 'Sweets & snacks', '<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M14 9h.01M13 14h.01M9 15h.01"/>'],
+    ['drinks', 'Drinks', '<path d="M7 4h10l-1.5 16a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/><path d="M7.5 9h9"/>'],
+    ['other', 'Other', '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>']
+  ];
+  var CAT = {}; CATS.forEach(function (c) { CAT[c[0]] = { label: c[1], icon: c[2] }; });
+  function plain(s) { return ' ' + String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim() + ' '; }
+  var NAME_RULES = [
+    ['pantry', /pate a pizza|pate brisee|pate feuilletee|pate sablee/],
+    ['meals', /brandade|parmentier|lasagne|quiche|pizza|plat cuisine|hachis|sandwich|salade composee|soupe|veloute|taboule|nems|samoussa|tourte|croque|panes? de poulet|nugget|cordon bleu|gratin/],
+    ['sweets', /chocolat|biscuit|gateau|bonbon|dessert|glace|chips|cookie|madeleine|confiture|nutella|cereale|brownie|compote|tarte/],
+    ['drinks', / jus |^ eau | eau |soda|biere|vin |cafe|the |sirop|coca|limonade/],
+    ['dairy', /lait|yaourt|yogourt|fromage|beurre|creme|oeuf|mozzarella|emmental|comte|chevre|feta|skyr|kefir|parmesan|raclette|camembert|brie|ricotta/],
+    ['protein', /poulet|dinde|boeuf|porc|jambon|saucisse|lardon|steak|viande|saumon|thon|cabillaud|poisson|crevette|moule|colin|merlu|sardine|truite|escalope|merguez|canard|agneau|veau|tofu/],
+    ['produce', /pomme|banane|tomate|salade|laitue|carotte|courgette|oignon| ail |poireau|citron|orange|fraise|avocat|concombre|poivron|champignon|epinard|brocoli|chou|haricots? verts?|legume|fruit|raisin|kiwi|mangue|poire|peche|abricot|melon|pasteque|ananas|patate|aubergine|radis|betterave|echalote|persil|basilic|coriandre|menthe|courge|potiron|mache|roquette|clementine|mandarine/],
+    ['pantry', /pates|spaghetti|penne|riz|farine|sucre|sel |huile|conserve|sauce|houmous|hummus|semoule|couscous|lentille|pois chiche|haricot|pain|biscotte|vinaigre|epice|moutarde|mayonnaise|ketchup|miel|cafe|the|bouillon|quinoa|flocons|noix|amande/]
+  ];
+  function catFromName(name) {
+    var n = plain(name);
+    for (var i = 0; i < NAME_RULES.length; i++) if (NAME_RULES[i][1].test(n)) return NAME_RULES[i][0];
+    return 'other';
+  }
+  var OFF_RULES = [
+    ['meals', ['en:meals', 'en:prepared-meals', 'en:pizzas', 'en:sandwiches', 'en:quiches', 'en:soups', 'en:breaded-products']],
+    ['sweets', ['en:sweet-snacks', 'en:chocolates', 'en:desserts', 'en:biscuits-and-cakes', 'en:confectioneries', 'en:salty-snacks', 'en:breakfast-cereals', 'en:sweet-spreads']],
+    ['drinks', ['en:waters', 'en:sodas', 'en:juices', 'en:alcoholic-beverages', 'en:coffees', 'en:teas', 'en:plant-based-beverages']],
+    ['dairy', ['en:dairies', 'en:eggs', 'en:cheeses', 'en:milks', 'en:yogurts', 'en:butters', 'en:creams', 'en:fermented-milk-products']],
+    ['protein', ['en:meats', 'en:poultries', 'en:fishes', 'en:seafood', 'en:meat-based-products', 'en:fish-and-seafood', 'en:tofu']],
+    ['produce', ['en:fresh-fruits', 'en:fresh-vegetables', 'en:fruits', 'en:vegetables', 'en:fresh-plant-based-foods', 'en:frozen-vegetables', 'en:frozen-fruits']],
+    ['pantry', ['en:cereals-and-potatoes', 'en:pastas', 'en:rices', 'en:breads', 'en:legumes', 'en:canned-foods', 'en:condiments', 'en:sauces', 'en:spreads', 'en:groceries', 'en:doughs', 'en:flours', 'en:sugars', 'en:fats', 'en:spices']],
+    ['drinks', ['en:beverages']]
+  ];
+  function catFromOFF(tags, name) {
+    tags = tags || [];
+    for (var i = 0; i < OFF_RULES.length; i++) for (var j = 0; j < OFF_RULES[i][1].length; j++) if (tags.indexOf(OFF_RULES[i][1][j]) !== -1) return OFF_RULES[i][0];
+    return catFromName(name);
+  }
+  function catOf(it) { return CAT[it.category] ? it.category : catFromName(it.name); }
+  function catIcon(key) { return '<span class="cat-icon cat-' + key + '"><svg viewBox="0 0 24 24">' + CAT[key].icon + '</svg></span>'; }
+  function thumb(it) { return it.image_url ? '<img src="' + esc(it.image_url) + '" alt="" loading="lazy">' : catIcon(catOf(it)); }
 
   /* ---------- start ---------- */
   function configured() { return cfg.SUPABASE_URL && cfg.SUPABASE_URL.indexOf('http') === 0 && cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_ANON_KEY.indexOf('PASTE') < 0; }
@@ -70,11 +115,33 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && sb && !$('#main').hidden) load(); });
 
+  // Give scanned items without a type their Open Food Facts type (once)
+  var backfilling = false;
+  async function backfill() {
+    if (backfilling) return; backfilling = true;
+    var todo = items.filter(function (it) { return !it.category; });
+    for (var i = 0; i < todo.length; i++) {
+      var it = todo[i], cat = '';
+      if (it.barcode) {
+        try {
+          var r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(it.barcode) + '.json?fields=categories_tags');
+          var j = await r.json();
+          cat = catFromOFF(j && j.product && j.product.categories_tags, it.name);
+        } catch (e) { cat = ''; }
+      }
+      if (!cat) cat = catFromName(it.name);
+      it.category = cat;
+      await sb.from('items').update({ category: cat }).eq('id', it.id);
+    }
+    backfilling = false;
+    if (todo.length) render();
+  }
   async function load() {
     var r = await sb.from('items').select('*');
     if (r.error) { toast('Could not load your kitchen. Check your connection.'); console.error(r.error); return; }
     items = r.data || [];
     render();
+    backfill();
   }
 
   /* ---------- list ---------- */
@@ -84,27 +151,53 @@
       return x < y ? -1 : x > y ? 1 : String(a.name).localeCompare(String(b.name));
     });
   }
+  function soonText(n) {
+    if (n < -1) return 'Expired ' + (-n) + ' days ago';
+    if (n === -1) return 'Expired yesterday';
+    if (n === 0) return 'Today';
+    if (n === 1) return 'Tomorrow';
+    return 'In ' + n + ' days';
+  }
+  function itemRow(it) {
+    return '<li class="item">' +
+      '<div class="thumb">' + thumb(it) + '</div>' +
+      '<button class="item-main" data-edit="' + it.id + '"><span class="item-name">' + esc(it.name) + '</span>' +
+      '<span class="item-meta">' + expiryTag(it.expiry) + nsBadge(it.nutriscore) + (filter === 'all' ? '<span class="tag">' + (PLACES[it.place] || '') + '</span>' : '') + '</span></button>' +
+      '<div class="stepper"><button data-dec="' + it.id + '" aria-label="One less ' + esc(it.name) + '">−</button><span>' + (+it.quantity) + '</span><button data-inc="' + it.id + '" aria-label="One more ' + esc(it.name) + '">+</button></div>' +
+      '</li>';
+  }
   function render() {
     window.kitchenItems = items.slice();
-    document.dispatchEvent(new Event('kitchen:changed'));
     var counts = { all: items.length, fridge: 0, freezer: 0, pantry: 0 };
     items.forEach(function (i) { if (counts[i.place] != null) counts[i.place]++; });
     $('#filters').innerHTML = [['all', 'All']].concat(Object.keys(PLACES).map(function (k) { return [k, PLACES[k]]; }))
       .map(function (p) { return '<button data-filter="' + p[0] + '" aria-pressed="' + (filter === p[0]) + '">' + p[1] + ' ' + counts[p[0]] + '</button>'; }).join('');
-    var soon = items.filter(function (i) { var n = daysLeft(i.expiry); return n !== null && n <= 3; }).length;
-    $('#summary').textContent = items.length ? items.length + ' item' + (items.length === 1 ? '' : 's') + (soon ? ' · ' + soon + ' to eat soon' : '') : '';
+
+    var soon = sorted(items.filter(function (i) { var n = daysLeft(i.expiry); return n !== null && n <= 3; }));
+    $('#summary').textContent = items.length ? items.length + ' item' + (items.length === 1 ? '' : 's') + (soon.length ? ' · ' + soon.length + ' to eat soon' : ' · nothing urgent') : '';
+    $('#soon').hidden = !soon.length;
+    $('#soon-list').innerHTML = soon.map(function (it) {
+      var n = daysLeft(it.expiry);
+      return '<li><button class="soon-item' + (n < 0 ? ' expired' : n === 0 ? ' today' : '') + '" data-edit="' + it.id + '">' +
+        '<span class="thumb small">' + thumb(it) + '</span>' +
+        '<span class="soon-name">' + esc(it.name) + '</span>' +
+        '<span class="soon-when">' + soonText(n) + '</span></button></li>';
+    }).join('');
+
     var list = sorted(filter === 'all' ? items : items.filter(function (i) { return i.place === filter; }));
     $('#empty').hidden = items.length > 0;
-    $('#list').innerHTML = list.map(function (it) {
-      return '<li class="item">' +
-        '<div class="thumb">' + thumb(it) + '</div>' +
-        '<button class="item-main" data-edit="' + it.id + '"><span class="item-name">' + esc(it.name) + '</span>' +
-        '<span class="item-meta">' + expiryTag(it.expiry) + nsBadge(it.nutriscore) + (filter === 'all' ? '<span class="tag">' + (PLACES[it.place] || '') + '</span>' : '') + '</span></button>' +
-        '<div class="stepper"><button data-dec="' + it.id + '" aria-label="One less ' + esc(it.name) + '">−</button><span>' + (+it.quantity) + '</span><button data-inc="' + it.id + '" aria-label="One more ' + esc(it.name) + '">+</button></div>' +
-        '</li>';
-    }).join('');
+    var groups = {};
+    list.forEach(function (it) { var c = catOf(it); (groups[c] = groups[c] || []).push(it); });
+    $('#list').innerHTML = CATS.filter(function (c) { return groups[c[0]]; }).map(function (c) {
+      return '<li class="group"><h2 class="group-title">' + catIcon(c[0]) + '<span>' + c[1] + '</span><span class="group-count">' + groups[c[0]].length + '</span></h2>' +
+        '<ul class="group-list">' + groups[c[0]].map(itemRow).join('') + '</ul></li>';
+    }).join('') || (items.length ? '<li class="muted empty-filter">Nothing here.</li>' : '');
   }
   $('#filters').addEventListener('click', function (e) { var b = e.target.closest('[data-filter]'); if (!b) return; filter = b.dataset.filter; render(); });
+  $('#soon-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-edit]'); if (!b) return;
+    var it = items.find(function (x) { return x.id === b.dataset.edit; }); if (it) openSheet(it);
+  });
   $('#list').addEventListener('click', async function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var id = b.dataset.inc || b.dataset.dec || b.dataset.edit;
@@ -240,8 +333,10 @@
     $('#scan-video').srcObject = null;
   }
   var busy = false;
+  var fromScan = false;
   async function onCode(code) {
     if (busy) return; busy = true;
+    fromScan = true;
     try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
     await closeScanner();
     await lookup(code);
@@ -254,7 +349,7 @@
     draft = { barcode: code };
     openSheet(null, { loading: true });
     try {
-      var r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=product_name,product_name_fr,product_name_en,brands,image_front_small_url,image_front_url,nutriscore_grade,quantity&lc=fr');
+      var r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=product_name,product_name_fr,product_name_en,brands,image_front_small_url,image_front_url,nutriscore_grade,quantity,categories_tags&lc=fr');
       var j = await r.json();
       if (j && j.status === 1 && j.product) {
         var p = j.product;
@@ -263,6 +358,7 @@
         draft.image_url = p.image_front_small_url || p.image_front_url || '';
         draft.nutriscore = p.nutriscore_grade || '';
         draft.size = p.quantity || '';
+        draft.category = catFromOFF(p.categories_tags, draft.name);
         fillProduct(existing ? 'You already have this in the kitchen. Adding it again adds to the same item.' : '');
       } else {
         fillProduct('This product is not in the Open Food Facts database yet. Type its name below.');
@@ -274,11 +370,18 @@
   }
 
   /* ---------- product sheet ---------- */
+  $('#f-cat').innerHTML = CATS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('');
+  var catTouched = false;
+  $('#f-cat').addEventListener('change', function () { catTouched = true; });
+  $('#f-name').addEventListener('input', function () { if (!catTouched && !editing) $('#f-cat').value = catFromName($('#f-name').value); });
   function openSheet(it, opts) {
     opts = opts || {};
     editing = it || null;
-    if (it) draft = { barcode: it.barcode, name: it.name, brand: it.brand, image_url: it.image_url, nutriscore: it.nutriscore };
-    else if (!opts.loading) draft = {};
+    catTouched = false;
+    if (it) { draft = { barcode: it.barcode, name: it.name, brand: it.brand, image_url: it.image_url, nutriscore: it.nutriscore, category: catOf(it) }; fromScan = false; }
+    else if (!opts.loading) { draft = {}; if (!opts.keepScan) fromScan = false; }
+    $('#f-cat').value = it ? catOf(it) : 'other';
+    $('#save-next').hidden = !!it || !fromScan;
     $('#sheet').hidden = false;
     $('#save').textContent = it ? 'Save' : 'Add to kitchen';
     $('#delete').hidden = !it;
@@ -306,8 +409,9 @@
     $('#p-tags').innerHTML = nsBadge(draft.nutriscore);
     $('#p-status').textContent = status || '';
     $('#f-name').value = draft.name || '';
+    $('#f-cat').value = draft.category || (draft.name ? catFromName(draft.name) : (editing ? catOf(editing) : 'other'));
   }
-  function closeSheet() { $('#sheet').hidden = true; editing = null; }
+  function closeSheet() { $('#sheet').hidden = true; editing = null; fromScan = false; }
   $('#sheet-close').addEventListener('click', closeSheet);
   $('#sheet').addEventListener('click', function (e) {
     if (e.target === $('#sheet')) closeSheet();
@@ -320,12 +424,18 @@
   });
   $('#add-manual').addEventListener('click', function () { openSheet(null); });
 
+  var scanNext = false;
+  $('#save-next').addEventListener('click', function () {
+    if (!$('#item-form').reportValidity()) return;
+    scanNext = true; $('#item-form').requestSubmit();
+  });
   $('#item-form').addEventListener('submit', async function (e) {
     e.preventDefault();
-    var name = $('#f-name').value.trim(); if (!name) return;
+    var name = $('#f-name').value.trim(); if (!name) { scanNext = false; return; }
     var row = {
       name: name, quantity: Math.max(0, +$('#f-qty').value || 1), place: $('#f-place').value, expiry: $('#f-expiry').value || null,
-      barcode: draft.barcode || null, brand: draft.brand || null, image_url: draft.image_url || null, nutriscore: draft.nutriscore || null
+      barcode: draft.barcode || null, brand: draft.brand || null, image_url: draft.image_url || null, nutriscore: draft.nutriscore || null,
+      category: $('#f-cat').value || catFromName(name)
     };
     $('#save').disabled = true;
     var r;
@@ -336,9 +446,11 @@
       else r = await sb.from('items').insert(row);
     }
     $('#save').disabled = false;
+    var again = scanNext; scanNext = false;
     if (r.error) { console.error(r.error); toast('Could not save. Check your connection.'); return; }
     toast(editing ? 'Saved' : 'Added ' + name);
     closeSheet(); load();
+    if (again) openScanner();
   });
   $('#delete').addEventListener('click', async function () {
     if (!editing) return;

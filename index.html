@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Our Kitchen</title>
+<title>Patate's kitchen</title>
 <meta name="theme-color" content="#F7F5F0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -20,7 +20,7 @@
 <section id="login" class="screen" hidden>
   <div class="login-box">
     <img src="icon-192.png" alt="" class="login-logo">
-    <h1>Our Kitchen</h1>
+    <h1>Patate's kitchen</h1>
     <p class="muted">Sign in with the account we created for you.</p>
     <form id="login-form" autocomplete="on">
       <label for="email">Email</label>
@@ -45,13 +45,18 @@
 <section id="main" class="screen" hidden>
   <header class="top">
     <div>
-      <h1>Kitchen</h1>
+      <h1>Patate's kitchen</h1>
       <p id="summary" class="muted small"></p>
     </div>
     <button id="signout" class="icon-btn" aria-label="Sign out" title="Sign out">
       <svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg>
     </button>
   </header>
+
+  <section id="soon" class="soon-box" hidden aria-labelledby="soon-title">
+    <h2 id="soon-title" class="soon-title">Eat soon</h2>
+    <ul id="soon-list" class="soon-list"></ul>
+  </section>
 
   <div class="filters" id="filters" role="group" aria-label="Filter by place"></div>
 
@@ -132,6 +137,8 @@
           </select>
         </div>
       </div>
+      <label for="f-cat">Type of food</label>
+      <select id="f-cat"></select>
       <label for="f-expiry">Use by</label>
       <input id="f-expiry" type="date">
       <div class="chips">
@@ -141,6 +148,7 @@
         <button type="button" class="chip" data-days="">No date</button>
       </div>
       <button id="save" class="btn primary wide big" type="submit">Add to kitchen</button>
+      <button id="save-next" class="btn wide" type="button" hidden>Add and scan the next one</button>
       <button id="delete" class="btn danger wide" type="button" hidden>Remove from kitchen</button>
     </form>
   </div>
@@ -150,6 +158,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
