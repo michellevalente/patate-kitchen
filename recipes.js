@@ -337,11 +337,11 @@
       if (token !== renderToken) return;
       $('#r-status').textContent = '';
       var all = list.map(function (r) { return evaluate(r, stock); }).filter(Boolean);
-      setLevels(all);
       all.forEach(function (r) { results[r.id] = r; });
       var byScore = function (a, b) { return b.score - a.score; };
       var ready = all.filter(function (r) { return !r.missed.length && r.used.length >= 2; }).sort(byScore);
-      var buy = all.filter(function (r) { return r.missed.length && r.missed.length <= 5; }).sort(byScore);
+      var buy = all.filter(function (r) { return r.missed.length && r.missed.length <= 6; }).sort(byScore);
+      setLevels(ready); setLevels(buy);
       var pr = pick(ready, PER_LEVEL), pb = pick(buy, PER_LEVEL);
       lastPicked = [];
       [pr, pb].forEach(function (g) { Object.keys(g).forEach(function (lv) { g[lv].forEach(function (r) { lastPicked.push(r.id); }); }); });
