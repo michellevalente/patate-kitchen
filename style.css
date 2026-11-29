@@ -260,3 +260,6 @@ form input,form select{width:100%;min-height:50px;padding:0 14px;border-radius:1
 .p-img-wrap{display:grid;gap:6px;justify-items:center}
 .photo-btn{font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;padding:4px 8px}
 #home{padding-bottom:100px}
+.kitchen-map{stroke:none;stroke-width:0;height:auto}
+.kitchen-map text,.km-wall,.km-floor,.km-handle,.km-shelf,.km-jar{stroke:none}
+.km-label{font-family:inherit}
