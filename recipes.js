@@ -233,9 +233,12 @@
     return days + ' days';
   }
 
+  // Ready-made dishes are meals, not ingredients
+  var READY_MADE = /brandade|parmentier|gratin|hachis|lasagne|quiche|pizza|nugget|pane|panee|cordon bleu|rillette|terrine|sandwich|salade composee|taboule|soupe|veloute|plat cuisine|tartiflette|risotto|paella|couscous royal|sushi|wrap garni|croque|feuillete|tourte|nems|samoussa|cake sale|surgele cuisine/;
   function kitchen() {
     return (window.kitchenItems || []).filter(function (it) { return Number(it.quantity) > 0; }).map(function (it) {
       var n = norm(it.name);
+      if (READY_MADE.test(n)) return { item: it, n: n, concepts: [], days: daysLeft(it.expiry), w: 0, ready: true };
       var d = daysLeft(it.expiry);
       return { item: it, n: n, concepts: conceptsOf(n, false), days: d, w: weight(d) };
     });
@@ -252,7 +255,7 @@
     // No known concept: try the plain words (for products named in English)
     var key = ing.n.trim();
     if (key.length < 3) return null;
-    for (var k = 0; k < stock.length; k++) if (hasWord(stock[k].n, key)) return stock[k];
+    for (var k = 0; k < stock.length; k++) if (!stock[k].ready && hasWord(stock[k].n, key)) return stock[k];
     return null;
   }
 
