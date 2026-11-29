@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 
@@ -222,8 +222,19 @@
 
 <div id="toast" class="toast" role="status" hidden></div>
 
+<script>
+/* keep installed copies fresh: if a newer version is published, reload once to get it */
+(function(){try{
+  var m=document.querySelector('script[src*="app.js"]'); var cur=m&&(m.getAttribute('src').match(/v=(\d+)/)||[])[1];
+  if(!cur||!window.fetch)return;
+  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+    var n=(t.match(/app\.js\?v=(\d+)/)||[])[1];
+    if(n&&n!==cur&&sessionStorage.getItem('upd')!==n){sessionStorage.setItem('upd',n);location.replace(location.pathname+'?r='+Date.now()+location.hash);}
+  }).catch(function(){});
+}catch(e){}})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
