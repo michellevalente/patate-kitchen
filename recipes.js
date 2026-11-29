@@ -39,7 +39,7 @@
     'vanilla', 'vanilla extract', 'vinegar', 'white wine vinegar', 'red wine vinegar', 'balsamic vinegar', 'cider vinegar', 'apple cider vinegar', 'white vinegar',
     'sherry vinegar', 'rice vinegar', 'malt vinegar', 'garlic powder', 'onion powder', 'mustard seeds', 'caraway seed', 'fennel seeds', 'star anise', 'cardamom',
     'ground ginger', 'cloves', 'dried thyme', 'mixed herbs', 'herbes de provence', 'italian seasoning', 'all-purpose seasoning', 'seasoning', 'cajun',
-    'sesame seed', 'sesame seeds', 'poppy seeds', 'ras el hanout', 'sumac', 'stock cube', 'worcestershire sauce', 'hotsauce', 'tabasco sauce', 'tobasco sauce'];
+    'garlic', 'garlic clove', 'garlic cloves', 'minced garlic', 'sesame seed', 'sesame seeds', 'poppy seeds', 'ras el hanout', 'sumac', 'stock cube', 'worcestershire sauce', 'hotsauce', 'tabasco sauce', 'tobasco sauce'];
   var SPICE_SET = {}; SPICES.forEach(function (s) { SPICE_SET[norm(s)] = 1; });
 
   // [label, English words (recipes), French words (your products), words that cancel the match]
@@ -168,8 +168,9 @@
     return { id: m.idMeal, name: m.strMeal, cat: m.strCategory, area: m.strArea, img: m.strMealThumb, yt: m.strYoutube, src: m.strSource, instr: m.strInstructions || '', ings: ings };
   }
 
+  var BREADY = /bread|bakes|lefse|flatbread|roti|chapati|naan|biscuit|scone|\bbuns?\b|pudding|dobladitas|feteer|tendir|chorey|fried dumpling|bannock|damper|arepa|pita|focaccia|crumpet|muffin|pancake/i;
   function prepare(list) {
-    return list.filter(function (m) { return SKIP_CATEGORIES.indexOf(m.cat) === -1; }).map(function (m) {
+    var out = list.filter(function (m) { return SKIP_CATEGORIES.indexOf(m.cat) === -1; }).map(function (m) {
       var hasMeat = false, cheese = false;
       m.ings.forEach(function (g) { var n = norm(g[0]); if (isMeat(n)) hasMeat = true; if (isCheese(n)) cheese = true; });
       m.meat = hasMeat; m.cheese = cheese;
@@ -177,11 +178,16 @@
         var n = norm(g[0]);
         return { name: g[0], qty: g[1], n: n, staple: !!STAPLE_SET[n], spice: !!SPICE_SET[n], concepts: conceptsOf(n, true), chickenStock: /chicken|beef/.test(n) && /stock|bouillon|cube|powder/.test(n) };
       });
-      var steps = splitSteps(m.instr);
-      var score = m.ings.length + m.instr.length / 250 + steps.length * 0.3;
-      m.level = score <= 14 ? 'easy' : score >= 23 ? 'hard' : 'medium';
+      m.effort = m.ings.length + m.instr.length / 250 + splitSteps(m.instr).length * 0.3;
+      m.main = ['Side', 'Starter', 'Miscellaneous'].indexOf(m.cat) === -1;
+      m.bready = !m.main && BREADY.test(m.name);
       return m;
-    }).filter(function (m) { return !m.meat; });
+    }).filter(function (m) { return !m.meat && !m.bready; });
+    // Split into three levels by effort: easiest 40%, middle 35%, hardest 25%
+    var sorted = out.map(function (m) { return m.effort; }).sort(function (a, b) { return a - b; });
+    var e1 = sorted[Math.floor(sorted.length * 0.40)], e2 = sorted[Math.floor(sorted.length * 0.75)];
+    out.forEach(function (m) { m.level = m.effort <= e1 ? 'easy' : m.effort <= e2 ? 'medium' : 'hard'; });
+    return out;
   }
 
   function load() {
@@ -265,6 +271,7 @@
     });
     score -= buy.length * 0.7 + check.length * 0.1;
     if (m.cheese) score -= 0.5;
+    if (m.main) score += 1;
     return { meal: m, rows: rows, used: used, buy: buy, check: check, score: score };
   }
 
@@ -329,7 +336,7 @@
     var all = meals.map(function (m) { return evaluate(m, stock); }).filter(function (r) { return r.used.length; });
     all.forEach(function (r) { results[r.meal.id] = r; });
     var byScore = function (a, b) { return b.score - a.score; };
-    var ready = all.filter(function (r) { return !r.buy.length; }).sort(byScore);
+    var ready = all.filter(function (r) { return !r.buy.length && r.used.length >= 2; }).sort(byScore);
     var buy = all.filter(function (r) { return r.buy.length && r.buy.length <= 4; }).sort(byScore);
 
     var pr = pick(ready, PER_LEVEL), pb = pick(buy, PER_LEVEL);
