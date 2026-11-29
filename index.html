@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 
@@ -70,34 +70,35 @@
 
   <!-- Home: the kitchen drawing -->
   <div id="home">
-    <svg id="kitchen-map" class="kitchen-map" viewBox="0 0 360 270" role="group" aria-label="Your kitchen">
-      <rect class="km-wall" x="0" y="0" width="360" height="246" rx="18"/>
-      <rect class="km-floor" x="0" y="246" width="360" height="24" rx="6"/>
-      <!-- fridge + freezer (one appliance) -->
+    <svg id="kitchen-map" class="kitchen-map" viewBox="0 0 360 300" role="group" aria-label="Your kitchen">
+      <rect class="km-wall" x="0" y="0" width="360" height="276" rx="20"/>
+      <rect class="km-floor" x="0" y="276" width="360" height="24" rx="8"/>
       <g class="km-spot" data-place="fridge" role="button" tabindex="0" aria-label="Open the fridge">
-        <rect class="km-body" x="22" y="18" width="142" height="150" rx="16"/>
-        <rect class="km-handle" x="146" y="40" width="7" height="34" rx="3.5"/>
-        <text class="km-label" x="40" y="52">Fridge</text>
-        <text class="km-num" x="40" y="100" id="km-count-fridge"></text>
-        <g class="km-badge" id="km-badge-fridge"><rect x="38" y="122" width="96" height="26" rx="13"/><text x="86" y="140" text-anchor="middle"></text></g>
+        <rect class="km-body" x="22" y="20" width="144" height="168" rx="18"/>
+        <rect class="km-handle" x="150" y="78" width="6" height="40" rx="3"/>
+        <text class="km-label" x="40" y="56">Fridge</text>
+        <text class="km-num" x="138" y="56" text-anchor="end" id="km-count-fridge"></text>
+        <rect class="km-shelf" x="38" y="116" width="106" height="4" rx="2"/><rect class="km-shelf" x="38" y="156" width="106" height="4" rx="2"/>
+        <rect class="km-jar alt2" x="44" y="90" width="14" height="26" rx="5"/><rect class="km-jar " x="62" y="96" width="18" height="20" rx="5"/><rect class="km-jar alt" x="84" y="86" width="12" height="30" rx="5"/><rect class="km-jar " x="100" y="100" width="20" height="16" rx="5"/>
+        <rect class="km-jar alt" x="44" y="132" width="26" height="24" rx="5"/><rect class="km-jar alt2" x="76" y="138" width="20" height="18" rx="5"/><rect class="km-jar " x="102" y="128" width="30" height="28" rx="5"/>
+        <g class="km-badge" id="km-badge-fridge"><circle cx="166" cy="24" r="12"/><text x="166" y="24"></text></g>
       </g>
       <g class="km-spot" data-place="freezer" role="button" tabindex="0" aria-label="Open the freezer">
-        <rect class="km-body freezer" x="22" y="172" width="142" height="70" rx="16"/>
-        <rect class="km-handle" x="60" y="182" width="66" height="7" rx="3.5"/>
-        <text class="km-label" x="40" y="212">Freezer</text>
-        <text class="km-num small" x="40" y="234" id="km-count-freezer"></text>
-        <g class="km-badge" id="km-badge-freezer"><rect x="104" y="204" width="50" height="24" rx="12"/><text x="129" y="221" text-anchor="middle"></text></g>
+        <rect class="km-body freezer" x="22" y="194" width="144" height="74" rx="18"/>
+        <rect class="km-handle" x="62" y="206" width="64" height="6" rx="3"/>
+        <text class="km-label" x="40" y="242">Freezer</text>
+        <text class="km-num" x="138" y="242" text-anchor="end" id="km-count-freezer"></text>
+        <g class="km-badge" id="km-badge-freezer"><circle cx="166" cy="198" r="12"/><text x="166" y="198"></text></g>
       </g>
-      <!-- pantry -->
       <g class="km-spot" data-place="pantry" role="button" tabindex="0" aria-label="Open the pantry">
-        <rect class="km-body pantry" x="184" y="18" width="154" height="224" rx="14"/>
-        <rect class="km-shelf" x="196" y="98" width="130" height="5" rx="2"/>
-        <rect class="km-shelf" x="196" y="160" width="130" height="5" rx="2"/>
-        <rect class="km-jar" x="204" y="72" width="20" height="26" rx="5"/><rect class="km-jar" x="230" y="64" width="24" height="34" rx="5"/><rect class="km-jar alt" x="262" y="76" width="18" height="22" rx="5"/><rect class="km-jar" x="288" y="68" width="28" height="30" rx="6"/>
-        <rect class="km-jar alt" x="206" y="130" width="34" height="30" rx="5"/><rect class="km-jar" x="248" y="122" width="22" height="38" rx="5"/><rect class="km-jar alt" x="278" y="134" width="40" height="26" rx="5"/>
-        <text class="km-label" x="200" y="46">Pantry</text>
-        <text class="km-num small" x="322" y="47" text-anchor="end" id="km-count-pantry"></text>
-        <g class="km-badge" id="km-badge-pantry"><rect x="212" y="196" width="98" height="26" rx="13"/><text x="261" y="214" text-anchor="middle"></text></g>
+        <rect class="km-body pantry" x="186" y="20" width="152" height="248" rx="16"/>
+        <text class="km-label" x="204" y="56">Pantry</text>
+        <text class="km-num" x="320" y="56" text-anchor="end" id="km-count-pantry"></text>
+        <rect class="km-shelf wood" x="200" y="128" width="124" height="5" rx="2"/><rect class="km-shelf wood" x="200" y="192" width="124" height="5" rx="2"/><rect class="km-shelf wood" x="200" y="254" width="124" height="5" rx="2"/>
+        <rect class="km-jar " x="206" y="100" width="20" height="28" rx="5"/><rect class="km-jar alt2" x="232" y="90" width="24" height="38" rx="5"/><rect class="km-jar alt" x="262" y="104" width="18" height="24" rx="5"/><rect class="km-jar " x="286" y="96" width="28" height="32" rx="5"/>
+        <rect class="km-jar alt" x="208" y="160" width="34" height="32" rx="5"/><rect class="km-jar " x="250" y="152" width="22" height="40" rx="5"/><rect class="km-jar alt2" x="280" y="164" width="36" height="28" rx="5"/>
+        <rect class="km-jar alt2" x="206" y="222" width="24" height="32" rx="5"/><rect class="km-jar " x="238" y="230" width="34" height="24" rx="5"/><rect class="km-jar alt" x="280" y="216" width="32" height="38" rx="5"/>
+        <g class="km-badge" id="km-badge-pantry"><circle cx="338" cy="24" r="12"/><text x="338" y="24"></text></g>
       </g>
     </svg>
 
@@ -230,6 +231,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>

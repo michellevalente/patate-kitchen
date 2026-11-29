@@ -180,10 +180,10 @@
     Object.keys(PLACES).forEach(function (p) {
       var inPlace = items.filter(function (i) { return i.place === p; });
       var n = inPlace.length, s = soonCount(inPlace);
-      $('#km-count-' + p).textContent = n === 0 ? 'Empty' : n + (p === 'fridge' ? (n === 1 ? ' item' : ' items') : '');
+      $('#km-count-' + p).textContent = n;
       var badge = $('#km-badge-' + p);
       badge.style.display = s ? '' : 'none';
-      badge.querySelector('text').textContent = p === 'freezer' ? s + ' soon' : s + ' to eat soon';
+      badge.querySelector('text').textContent = s;
     });
     var sn = $('#soon-n'); sn.hidden = !soon.length; sn.textContent = soon.length;
     $('#soon-none').hidden = soon.length > 0;
