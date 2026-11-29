@@ -84,6 +84,8 @@
     });
   }
   function render() {
+    window.kitchenItems = items.slice();
+    document.dispatchEvent(new Event('kitchen:changed'));
     var counts = { all: items.length, fridge: 0, freezer: 0, pantry: 0 };
     items.forEach(function (i) { if (counts[i.place] != null) counts[i.place]++; });
     $('#filters').innerHTML = [['all', 'All']].concat(Object.keys(PLACES).map(function (k) { return [k, PLACES[k]]; }))
