@@ -163,7 +163,7 @@
     return '<li class="item">' +
       '<div class="thumb">' + thumb(it) + '</div>' +
       '<button class="item-main" data-edit="' + it.id + '"><span class="item-name">' + esc(it.name) + '</span>' +
-      '<span class="item-meta">' + expiryTag(it.expiry) + nsBadge(it.nutriscore) +  + '</span></button>' +
+      '<span class="item-meta">' + expiryTag(it.expiry) + nsBadge(it.nutriscore) + '</span></button>' +
       '<div class="stepper"><button data-dec="' + it.id + '" aria-label="One less ' + esc(it.name) + '">−</button><span>' + (+it.quantity) + '</span><button data-inc="' + it.id + '" aria-label="One more ' + esc(it.name) + '">+</button></div>' +
       '</li>';
   }
