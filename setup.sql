@@ -16,6 +16,7 @@ create table if not exists public.items (
 );
 
 alter table public.items enable row level security;
+grant select, insert, update, delete on public.items to authenticated;
 
 drop policy if exists "Only our household" on public.items;
 create policy "Only our household" on public.items
