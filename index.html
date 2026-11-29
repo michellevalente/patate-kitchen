@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 
@@ -55,6 +55,10 @@
       <h1 id="page-title">Patate's Kitchen</h1>
       <p id="summary" class="summary"></p>
     </div>
+    <button id="soon-btn" class="soon-btn" type="button" aria-label="Eat soon" title="Eat soon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg>
+      <span id="soon-n" class="soon-n" hidden></span>
+    </button>
     <button id="add" class="add-btn" type="button">
       <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       Add
@@ -64,11 +68,6 @@
   <!-- Home: the kitchen drawing -->
   <div id="home">
     <svg id="kitchen-map" class="kitchen-map" viewBox="0 0 360 390" role="group" aria-label="Your kitchen">
-      <defs>
-        <pattern id="gingham" width="14" height="14" patternUnits="userSpaceOnUse">
-          <rect width="14" height="14" class="km-rug-a"/><rect width="7" height="14" class="km-rug-b"/><rect width="14" height="7" class="km-rug-b"/>
-        </pattern>
-      </defs>
       <rect class="km-wall" x="0" y="0" width="360" height="318" rx="26"/>
       <path class="km-floor" d="M0 306H360V364a26 26 0 0 1-26 26H26A26 26 0 0 1 0 364Z"/>
       <path class="km-tile" d="M0 332H360M0 358H360M72 306L40 390M152 306L136 390M232 306L240 390M312 306L342 390"/>
@@ -78,28 +77,38 @@
       <path class="km-cord" d="M170 0V30"/>
       <path class="km-lamp" d="M148 54a22 24 0 0 1 44 0z" transform="translate(0 -2)"/>
       <ellipse class="km-bulb" cx="170" cy="55" rx="13" ry="4"/>
-      <!-- plant on the floor -->
-      <ellipse class="km-leaf" cx="34" cy="246" rx="10" ry="24" transform="rotate(-26 34 246)"/>
-      <ellipse class="km-leaf2" cx="56" cy="240" rx="10" ry="27" transform="rotate(22 56 240)"/>
-      <ellipse class="km-leaf" cx="45" cy="232" rx="9" ry="23"/>
-      <path class="km-pot" d="M22 264h46l-6 42H28z"/>
-      <!-- fridge -->
+      <!-- plant in a pot on the floor -->
+      <ellipse class="km-leaf" cx="34" cy="244" rx="10" ry="24" transform="rotate(-26 34 244)"/>
+      <ellipse class="km-leaf2" cx="56" cy="238" rx="10" ry="27" transform="rotate(22 56 238)"/>
+      <ellipse class="km-leaf" cx="45" cy="230" rx="9" ry="23"/>
+      <path class="km-pot" d="M26 268h38l-5 38H31z"/><rect class="km-pot-rim" x="22" y="262" width="46" height="9" rx="4.5"/>
+      <!-- fridge + freezer: one appliance, two doors -->
+      <ellipse class="km-shadow" cx="140" cy="314" rx="64" ry="6"/>
+      <rect class="km-fridge-back" x="82" y="72" width="116" height="242" rx="24"/>
       <g class="km-spot" data-place="fridge" role="button" tabindex="0" aria-label="Open the fridge">
-        <rect class="km-fridge" x="84" y="74" width="112" height="228" rx="22"/>
-        <path class="km-seam" d="M84 198H196"/>
+        <rect class="km-fridge" x="84" y="74" width="112" height="138" rx="22"/>
         <rect class="km-handle" x="180" y="96" width="7" height="42" rx="3.5"/>
-        <rect class="km-handle" x="180" y="208" width="7" height="30" rx="3.5"/>
         <g transform="rotate(-8 118 104)"><rect class="km-note" x="102" y="88" width="30" height="30" rx="3"/><path class="km-note-line" d="M108 99h18M108 106h12"/></g>
         <rect class="km-pill" x="96" y="150" width="96" height="36" rx="18"/>
         <text class="km-pill-t" x="144" y="168" text-anchor="middle">Fridge<tspan class="km-pill-n" dx="7" id="km-count-fridge"></tspan></text>
         <g class="km-badge" id="km-badge-fridge"><circle cx="190" cy="152" r="13"/><text x="190" y="152"></text></g>
       </g>
+      <g class="km-spot" data-place="freezer" role="button" tabindex="0" aria-label="Open the freezer">
+        <rect class="km-freezer" x="84" y="216" width="112" height="96" rx="22"/>
+        <rect class="km-handle" x="180" y="232" width="7" height="30" rx="3.5"/>
+        <path class="km-snow" d="M140 232v14M133 236l14 6M133 242l14-6"/>
+        <rect class="km-pill" x="96" y="262" width="96" height="34" rx="17"/>
+        <text class="km-pill-t" x="144" y="279" text-anchor="middle">Freezer<tspan class="km-pill-n" dx="7" id="km-count-freezer"></tspan></text>
+        <g class="km-badge" id="km-badge-freezer"><circle cx="190" cy="264" r="13"/><text x="190" y="264"></text></g>
+      </g>
       <!-- pantry -->
       <g class="km-spot" data-place="pantry" role="button" tabindex="0" aria-label="Open the pantry">
-        <ellipse class="km-leaf" cx="306" cy="74" rx="12" ry="7" transform="rotate(-22 306 74)"/>
-        <ellipse class="km-leaf2" cx="324" cy="64" rx="13" ry="7" transform="rotate(14 324 64)"/>
-        <ellipse class="km-leaf" cx="340" cy="76" rx="12" ry="7" transform="rotate(34 340 76)"/>
-        <path class="km-vine" d="M344 86C352 104 350 122 345 138"/><ellipse class="km-leaf2" cx="350" cy="106" rx="6" ry="3.5" transform="rotate(70 350 106)"/><ellipse class="km-leaf" cx="347" cy="126" rx="6" ry="3.5" transform="rotate(60 347 126)"/>
+        <ellipse class="km-leaf" cx="304" cy="52" rx="12" ry="7" transform="rotate(-24 304 52)"/>
+        <ellipse class="km-leaf2" cx="322" cy="40" rx="13" ry="7" transform="rotate(10 322 40)"/>
+        <ellipse class="km-leaf" cx="340" cy="52" rx="12" ry="7" transform="rotate(32 340 52)"/>
+        <ellipse class="km-leaf2" cx="318" cy="56" rx="11" ry="6" transform="rotate(-8 318 56)"/>
+        <path class="km-vine" d="M344 66C354 84 352 102 346 118"/><ellipse class="km-leaf2" cx="352" cy="86" rx="6" ry="3.5" transform="rotate(70 352 86)"/><ellipse class="km-leaf" cx="349" cy="104" rx="6" ry="3.5" transform="rotate(60 349 104)"/>
+        <path class="km-pot" d="M304 68h38l-4 18h-30z"/><rect class="km-pot-rim" x="300" y="63" width="46" height="8" rx="4"/>
         <rect class="km-wood" x="214" y="84" width="124" height="218" rx="12"/>
         <rect class="km-wood-dark" x="222" y="94" width="108" height="62" rx="6"/>
         <rect class="km-jar-lid" x="236" y="102" width="22" height="6" rx="3"/><rect class="km-jar" x="234" y="107" width="26" height="33" rx="7"/>
@@ -116,28 +125,14 @@
         <text class="km-pill-t" x="276" y="190" text-anchor="middle">Pantry<tspan class="km-pill-n" dx="7" id="km-count-pantry"></tspan></text>
         <g class="km-badge" id="km-badge-pantry"><circle cx="324" cy="174" r="13"/><text x="324" y="174"></text></g>
       </g>
-      <!-- rug -->
-      <rect class="km-rug" x="148" y="332" width="126" height="34" rx="10" fill="url(#gingham)"/>
-      <!-- freezer -->
-      <g class="km-spot" data-place="freezer" role="button" tabindex="0" aria-label="Open the freezer">
-        <ellipse class="km-shadow" cx="176" cy="314" rx="64" ry="6"/>
-        <rect class="km-freezer" x="112" y="238" width="128" height="74" rx="18"/>
-        <path class="km-snow" d="M176 247v14M169 251l14 6M169 257l14-6"/>
-        <rect class="km-pill" x="126" y="268" width="100" height="34" rx="17"/>
-        <text class="km-pill-t" x="176" y="285" text-anchor="middle">Freezer<tspan class="km-pill-n" dx="7" id="km-count-freezer"></tspan></text>
-        <g class="km-badge" id="km-badge-freezer"><circle cx="224" cy="270" r="13"/><text x="224" y="270"></text></g>
-      </g>
+      <!-- rug, lying flat on the floor -->
+      <clipPath id="rug-clip"><path d="M170 337H256L280 370H146Z"/></clipPath><g class="km-rug-g"><path class="km-rug-a" d="M170 337H256L280 370H146Z"/><g clip-path="url(#rug-clip)"><path class="km-rug-s" d="M176.1 337L155.6 370"/><path class="km-rug-s" d="M188.4 337L174.7 370"/><path class="km-rug-s" d="M200.7 337L193.9 370"/><path class="km-rug-s" d="M213.0 337L213.0 370"/><path class="km-rug-s" d="M225.3 337L232.1 370"/><path class="km-rug-s" d="M237.6 337L251.3 370"/><path class="km-rug-s" d="M249.9 337L270.4 370"/><path class="km-rug-s h" d="M165.2 343.6H260.8"/><path class="km-rug-s h" d="M159.2 351.9H266.8"/><path class="km-rug-s h" d="M152.0 361.8H274.0"/></g><path class="km-rug-edge" d="M170 337H256L280 370H146Z"/></g>
     </svg>
 
-    <section id="soon" class="soon" hidden aria-labelledby="soon-title">
-      <h2 id="soon-title" class="soon-title"><svg class="pot" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 14h22v7a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7z" fill="#D4673A" stroke="none"/><rect x="3" y="11" width="26" height="4" rx="2" fill="#B8512E" stroke="none"/><path d="M13 8c0-2 2-2 2-4M18 8c0-2 2-2 2-4" stroke="#D4673A" stroke-width="2"/></svg>Eat soon</h2>
-      <div id="soon-strip" class="soon-strip"></div>
-    </section>
     <div id="empty" class="empty" hidden>
       <p class="empty-title">Your kitchen is empty</p>
       <p class="muted">Tap <b>Add</b> to scan or type your first food.</p>
     </div>
-    <button id="signout" class="link-btn" type="button">Sign out</button>
   </div>
 
   <!-- Inside one place -->
@@ -185,6 +180,19 @@
       <span><b>Type it</b><span class="muted small">For fruit, veg, homemade food… add a photo if you like</span></span>
     </button>
     <button id="choice-cancel" class="btn wide" type="button">Cancel</button>
+  </div>
+</section>
+
+<!-- Eat soon -->
+<section id="soon-sheet" class="overlay" hidden>
+  <div class="sheet-card soon-sheet-card" role="dialog" aria-modal="true" aria-labelledby="soon-title">
+    <button id="soon-close" class="icon-btn" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 id="soon-title">Eat soon</h2>
+    <p class="muted small soon-sub">Expired or due in the next 3 days</p>
+    <ul id="soon-list" class="soon-list"></ul>
+    <p id="soon-none" class="soon-none muted" hidden>Nothing to eat in a hurry.</p>
   </div>
 </section>
 
@@ -261,6 +269,6 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>

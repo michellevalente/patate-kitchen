@@ -103,7 +103,6 @@
     if (r.error) { $('#login-error').textContent = 'That password did not work. Check it and try again.'; return; }
     enterApp();
   });
-  $('#signout').addEventListener('click', async function () { await sb.auth.signOut(); });
 
   var channel = null;
   async function enterApp() {
@@ -209,11 +208,12 @@
       badge.style.display = s ? '' : 'none';
       badge.querySelector('text').textContent = s;
     });
-    $('#soon').hidden = !soon.length;
-    $('#soon-strip').innerHTML = soon.map(function (it) {
+    var sn = $('#soon-n'); sn.hidden = !soon.length; sn.textContent = soon.length;
+    $('#soon-none').hidden = soon.length > 0;
+    $('#soon-list').innerHTML = soon.map(function (it) {
       var w = whenInfo(it.expiry);
-      return '<button class="soon-card" data-edit="' + it.id + '"><span class="thumb small">' + thumb(it) + '</span>' +
-        '<span><b>' + esc(it.name) + '</b>' + w.pill + '</span></button>';
+      return '<li><button class="soon-item" data-edit="' + it.id + '"><span class="thumb small">' + thumb(it) + '</span>' +
+        '<span class="soon-name">' + esc(it.name) + '<span class="soon-place">' + (PLACES[it.place] || '') + '</span></span>' + w.pill + '</button></li>';
     }).join('');
     $('#empty').hidden = items.length > 0;
 
@@ -267,7 +267,15 @@
     var b = e.target.closest('[data-edit]'); if (!b) return;
     var it = items.find(function (x) { return x.id === b.dataset.edit; }); if (it) openSheet(it);
   }
-  $('#soon-strip').addEventListener('click', editFrom);
+  function closeSoon() { $('#soon-sheet').hidden = true; }
+  $('#soon-btn').addEventListener('click', function () { $('#soon-sheet').hidden = false; });
+  $('#soon-close').addEventListener('click', closeSoon);
+  $('#soon-sheet').addEventListener('click', function (e) { if (e.target.id === 'soon-sheet') closeSoon(); });
+  $('#soon-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-edit]'); if (!b) return;
+    var it = items.find(function (x) { return x.id === b.dataset.edit; });
+    if (it) { closeSoon(); openSheet(it); }
+  });
   $('#list').addEventListener('click', editFrom);
 
   /* ---------- scanner ---------- */
@@ -552,7 +560,7 @@
     if (r.error) { toast('Could not remove it.'); return; }
     toast(name + ' removed'); closeSheet(); load();
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('#scanner').hidden) closeScanner(); else if (!$('#sheet').hidden) closeSheet(); else if (!$('#add-choice').hidden) closeChoice(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('#scanner').hidden) closeScanner(); else if (!$('#sheet').hidden) closeSheet(); else if (!$('#soon-sheet').hidden) closeSoon(); else if (!$('#add-choice').hidden) closeChoice(); } });
 
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
   start();
