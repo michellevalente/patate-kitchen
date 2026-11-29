@@ -158,3 +158,6 @@ form input,form select{width:100%;min-height:50px;padding:0 14px;border-radius:1
 .rc-steps li{padding-left:4px}
 .rc-links{margin-top:20px;display:flex;gap:16px;flex-wrap:wrap}
 .rc-links a{color:var(--accent);font-weight:700}
+
+.r-ver{font-size:12px;font-weight:700;color:var(--accent)}
+.r-card img.nophoto,.rc-img.nophoto{background:linear-gradient(135deg,var(--accent-soft),var(--line))}

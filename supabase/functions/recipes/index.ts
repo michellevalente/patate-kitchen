@@ -38,6 +38,15 @@ Deno.serve(async (req) => {
     if (!ings.length) return json([]);
     const p = new URLSearchParams({ ingredients: ings.join(","), number: "100", ranking: "1", ignorePantry: "true" });
     url = "https://api.spoonacular.com/recipes/findByIngredients?" + p;
+  } else if (body.action === "photo") {
+    const q = String(body.query ?? "").replace(/[^a-zA-Z ,'-]/g, "").trim().slice(0, 80);
+    if (!q) return json({ image: "" });
+    const p = new URLSearchParams({ query: q, number: "1" });
+    const r = await fetch("https://api.spoonacular.com/recipes/complexSearch?" + p, { headers: { "x-api-key": key } });
+    if (r.status === 402) return json({ error: "Daily photo limit reached." }, 402);
+    const d = await r.json().catch(() => ({}));
+    const hit = (d.results ?? [])[0];
+    return json({ image: hit ? String(hit.image).replace("312x231", "636x393") : "" });
   } else if (body.action === "info") {
     const id = parseInt(body.id, 10);
     if (!id) return json({ error: "Bad recipe id" }, 400);
