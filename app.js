@@ -161,13 +161,35 @@
     if (n === 1) return 'Tomorrow';
     return 'In ' + n + ' days';
   }
+  var ART = {
+    home: '<svg viewBox="-4 -6 72 72"><path d="M10 34c-2-12 8-20 22-19 16 1 24 10 21 23-3 13-14 17-26 15C16 51 11 44 10 34z" fill="#EBBB74" stroke="#B9803F" stroke-width="2.5" stroke-linejoin="round"/><circle cx="21" cy="25" r="1.8" fill="#C9954F"/><circle cx="43" cy="23" r="1.5" fill="#C9954F"/><circle cx="46" cy="41" r="1.6" fill="#C9954F"/><circle cx="25" cy="32" r="2.3" fill="#3B2A24"/><circle cx="39" cy="32" r="2.3" fill="#3B2A24"/><path d="M28 39q4 4 8 0" stroke="#3B2A24" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="19" cy="38" r="3" fill="#F2A58E" opacity=".75"/><circle cx="45" cy="38" r="3" fill="#F2A58E" opacity=".75"/><path d="M13 11l-3-6M21 8l-1-6M6 18l-5-2" stroke="#D4673A" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>',
+    fridge: '<svg viewBox="0 0 56 56"><rect x="14" y="5" width="28" height="46" rx="8" fill="#E4F0F5" stroke="#6F94A8" stroke-width="2.5"/><path d="M14 23H42" stroke="#6F94A8" stroke-width="2.5"/><rect x="34" y="11" width="3" height="8" rx="1.5" fill="#6F94A8"/><rect x="34" y="29" width="3" height="10" rx="1.5" fill="#6F94A8"/><path d="M47 8l3-4M51 14l4-1" stroke="#D4673A" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
+    freezer: '<svg viewBox="0 0 56 56"><rect x="7" y="12" width="42" height="32" rx="8" fill="#E4F0F5" stroke="#6F94A8" stroke-width="2.5"/><path d="M28 19v18M20 23l16 10M20 33l16-10" stroke="#6F94A8" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>',
+    pantry: '<svg viewBox="0 0 56 56"><rect x="9" y="20" width="24" height="30" rx="6" fill="#F2B84B" stroke="#C98A1E" stroke-width="2.5"/><rect x="11" y="13" width="20" height="9" rx="3" fill="#C98A1E"/><rect x="31" y="30" width="18" height="20" rx="5" fill="#E4694A" stroke="#B84A2E" stroke-width="2.5"/><rect x="33" y="24" width="14" height="8" rx="3" fill="#B84A2E"/><path d="M46 10l3-4M50 16l4-1" stroke="#D4673A" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>'
+  };
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function whenInfo(s) {
+    var n = daysLeft(s);
+    if (n === null) return { date: 'No date', none: true, pill: '', cls: '' };
+    var p = s.split('-'), y = +p[0];
+    var date = (+p[2]) + ' ' + MONTHS[+p[1] - 1] + (y !== new Date().getFullYear() ? ' ' + y : '');
+    var text, cls;
+    if (n < 0) { text = 'expired'; cls = 'bad'; }
+    else if (n === 0) { text = 'today'; cls = 'bad'; }
+    else if (n === 1) { text = 'tomorrow'; cls = 'warn'; }
+    else if (n <= 30) { text = n + ' days'; cls = n <= 3 ? 'warn' : 'ok'; }
+    else { var m = Math.round(n / 30); text = 'in ' + m + ' month' + (m === 1 ? '' : 's'); cls = 'ok'; }
+    return { date: date, none: false, pill: '<span class="pill ' + cls + '">' + text + '</span>', cls: cls, text: text };
+  }
   function itemRow(it) {
-    return '<li class="item">' +
-      '<div class="thumb">' + thumb(it) + '</div>' +
-      '<button class="item-main" data-edit="' + it.id + '"><span class="item-name">' + esc(it.name) + '</span>' +
-      '<span class="item-meta">' + expiryTag(it.expiry) + nsBadge(it.nutriscore) + '</span></button>' +
-      '<div class="stepper"><button data-dec="' + it.id + '" aria-label="One less ' + esc(it.name) + '">−</button><span>' + (+it.quantity) + '</span><button data-inc="' + it.id + '" aria-label="One more ' + esc(it.name) + '">+</button></div>' +
-      '</li>';
+    var w = whenInfo(it.expiry);
+    return '<li class="item"><button class="item-btn" data-edit="' + it.id + '">' +
+      '<span class="thumb">' + thumb(it) + '</span>' +
+      '<span class="item-main"><span class="item-name">' + esc(it.name) + '</span>' +
+      '<span class="item-sub">× ' + (+it.quantity) + nsBadge(it.nutriscore) + '</span></span>' +
+      '<span class="item-when"><span class="item-date' + (w.none ? ' none' : '') + '">' + w.date + '</span>' + w.pill + '</span>' +
+      '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>' +
+      '</button></li>';
   }
   function soonCount(list) { return list.filter(function (i) { var n = daysLeft(i.expiry); return n !== null && n <= 3; }).length; }
   function render() {
@@ -175,7 +197,7 @@
     var soon = sorted(items.filter(function (i) { var n = daysLeft(i.expiry); return n !== null && n <= 3; }));
     var summary = function (list, s) {
       if (!list.length) return 'Nothing here yet';
-      return list.length + ' item' + (list.length === 1 ? '' : 's') + (s ? ', ' + s + ' to eat soon' : ', nothing urgent');
+      return list.length + ' item' + (list.length === 1 ? '' : 's') + (s ? ', ' + s + ' to eat soon' : '');
     };
 
     // kitchen drawing
@@ -187,14 +209,11 @@
       badge.style.display = s ? '' : 'none';
       badge.querySelector('text').textContent = s;
     });
-    var sn = $('#soon-n'); sn.hidden = !soon.length; sn.textContent = soon.length;
-    $('#soon-none').hidden = soon.length > 0;
-    $('#soon-list').innerHTML = soon.map(function (it) {
-      var n = daysLeft(it.expiry);
-      return '<li><button class="soon-item' + (n < 0 ? ' expired' : n === 0 ? ' today' : '') + '" data-edit="' + it.id + '">' +
-        '<span class="thumb small">' + thumb(it) + '</span>' +
-        '<span class="soon-name">' + esc(it.name) + '<span class="soon-place">' + (PLACES[it.place] || '') + '</span></span>' +
-        '<span class="soon-when">' + soonText(n) + '</span></button></li>';
+    $('#soon').hidden = !soon.length;
+    $('#soon-strip').innerHTML = soon.map(function (it) {
+      var w = whenInfo(it.expiry);
+      return '<button class="soon-card" data-edit="' + it.id + '"><span class="thumb small">' + thumb(it) + '</span>' +
+        '<span><b>' + esc(it.name) + '</b>' + w.pill + '</span></button>';
     }).join('');
     $('#empty').hidden = items.length > 0;
 
@@ -203,22 +222,23 @@
     $('#home').hidden = !home;
     $('#place-view').hidden = home;
     $('#back').hidden = home;
-    $('#signout').hidden = !home;
     document.body.dataset.view = view;
     if (home) {
-      $('#page-title').textContent = "Patate's kitchen";
+      $('#page-title').textContent = "Patate's Kitchen";
+      $('#head-art').innerHTML = ART.home;
       $('#summary').textContent = items.length ? summary(items, soon.length) : '';
       return;
     }
     var list = sorted(items.filter(function (i) { return i.place === view; }));
     $('#page-title').textContent = PLACES[view];
+    $('#head-art').innerHTML = ART[view];
     $('#summary').textContent = summary(list, soonCount(list));
     var groups = {};
     list.forEach(function (it) { var c = catOf(it); (groups[c] = groups[c] || []).push(it); });
     $('#list').innerHTML = CATS.filter(function (c) { return groups[c[0]]; }).map(function (c) {
       return '<li class="group"><h3 class="group-title">' + catIcon(c[0]) + '<span>' + c[1] + '</span><span class="group-count">' + groups[c[0]].length + '</span></h3>' +
         '<ul class="group-list">' + groups[c[0]].map(itemRow).join('') + '</ul></li>';
-    }).join('') || '<li class="empty-filter"><p class="empty-title">Nothing in the ' + PLACES[view].toLowerCase() + ' yet</p><p class="muted">Tap <b>Add</b> to put something in.</p></li>';
+    }).join('') || '<li class="empty-filter"><span class="art empty-art">' + ART[view] + '</span><p class="empty-title">Nothing here yet</p><p class="muted">Add food to keep track of what\'s in your ' + PLACES[view].toLowerCase() + '.</p></li>';
   }
 
   /* ---------- moving between the kitchen and a place ---------- */
@@ -243,31 +263,12 @@
     else history.replaceState(null, '', location.pathname + location.search), fromHash();
   });
 
-  function closeSoon() { $('#soon-sheet').hidden = true; }
-  $('#soon-btn').addEventListener('click', function () { $('#soon-sheet').hidden = false; });
-  $('#soon-close').addEventListener('click', closeSoon);
-  $('#soon-sheet').addEventListener('click', function (e) { if (e.target.id === 'soon-sheet') closeSoon(); });
-  $('#soon-list').addEventListener('click', function (e) {
+  function editFrom(e) {
     var b = e.target.closest('[data-edit]'); if (!b) return;
-    var it = items.find(function (x) { return x.id === b.dataset.edit; });
-    if (it) { closeSoon(); openSheet(it); }
-  });
-  $('#list').addEventListener('click', async function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    var id = b.dataset.inc || b.dataset.dec || b.dataset.edit;
-    var it = items.find(function (x) { return x.id === id; }); if (!it) return;
-    if (b.dataset.edit) { openSheet(it); return; }
-    var q = Math.max(0, (+it.quantity) + (b.dataset.inc ? 1 : -1));
-    if (q === 0) {
-      items = items.filter(function (x) { return x.id !== id; }); render();
-      var d = await sb.from('items').delete().eq('id', id);
-      if (d.error) { toast('Could not remove it.'); load(); } else toast(it.name + ' finished');
-      return;
-    }
-    it.quantity = q; render();
-    var u = await sb.from('items').update({ quantity: q }).eq('id', id);
-    if (u.error) { toast('Could not save.'); load(); }
-  });
+    var it = items.find(function (x) { return x.id === b.dataset.edit; }); if (it) openSheet(it);
+  }
+  $('#soon-strip').addEventListener('click', editFrom);
+  $('#list').addEventListener('click', editFrom);
 
   /* ---------- scanner ---------- */
   $('#scan-close').addEventListener('click', closeScanner);
@@ -551,7 +552,7 @@
     if (r.error) { toast('Could not remove it.'); return; }
     toast(name + ' removed'); closeSheet(); load();
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('#scanner').hidden) closeScanner(); else if (!$('#sheet').hidden) closeSheet(); else if (!$('#soon-sheet').hidden) closeSoon(); else if (!$('#add-choice').hidden) closeChoice(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('#scanner').hidden) closeScanner(); else if (!$('#sheet').hidden) closeSheet(); else if (!$('#add-choice').hidden) closeChoice(); } });
 
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
   start();
