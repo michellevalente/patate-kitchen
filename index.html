@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 
@@ -25,10 +25,9 @@
   <div class="login-box">
     <img src="icon-192.png" alt="" class="login-logo">
     <h1>Patate's kitchen</h1>
-    <p class="muted">Sign in with the account we created for you.</p>
+    <p class="muted">Enter the kitchen password.</p>
     <form id="login-form" autocomplete="on">
-      <label for="email">Email</label>
-      <input id="email" type="email" autocomplete="email" required>
+      <input type="text" name="username" value="Patate's kitchen" autocomplete="username" hidden>
       <label for="password">Password</label>
       <input id="password" type="password" autocomplete="current-password" required>
       <button class="btn primary wide" type="submit">Sign in</button>
@@ -231,6 +230,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

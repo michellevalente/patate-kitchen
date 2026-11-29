@@ -92,13 +92,14 @@
     sb.auth.onAuthStateChange(function (ev, session) { if (ev === 'SIGNED_OUT') show('login'); });
   }
 
+  var HOUSEHOLD = 'michelle.valentes@gmail.com'; // the shared household account; people only type the password
   $('#login-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     $('#login-error').textContent = '';
     var btn = e.submitter || $('#login-form button'); btn.disabled = true;
-    var r = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#password').value });
+    var r = await sb.auth.signInWithPassword({ email: HOUSEHOLD, password: $('#password').value });
     btn.disabled = false;
-    if (r.error) { $('#login-error').textContent = 'That email and password did not work. Check them and try again.'; return; }
+    if (r.error) { $('#login-error').textContent = 'That password did not work. Check it and try again.'; return; }
     enterApp();
   });
   $('#signout').addEventListener('click', async function () { await sb.auth.signOut(); });
