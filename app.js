@@ -7,7 +7,7 @@
   var cfg = window.KITCHEN_CONFIG || {};
   var sb = null;
   var items = [];
-  var filter = 'all';
+  var view = 'home';       // 'home' or a place: fridge / freezer / pantry
   var editing = null;      // item being edited, or null for a new one
   var draft = {};          // product info for a new item
 
@@ -106,6 +106,7 @@
   var channel = null;
   async function enterApp() {
     show('main');
+    var h = location.hash.replace('#', ''); view = PLACES[h] ? h : 'home';
     await load();
     if (!channel) {
       channel = sb.channel('items-changes')
@@ -162,38 +163,72 @@
     return '<li class="item">' +
       '<div class="thumb">' + thumb(it) + '</div>' +
       '<button class="item-main" data-edit="' + it.id + '"><span class="item-name">' + esc(it.name) + '</span>' +
-      '<span class="item-meta">' + expiryTag(it.expiry) + nsBadge(it.nutriscore) + (filter === 'all' ? '<span class="tag">' + (PLACES[it.place] || '') + '</span>' : '') + '</span></button>' +
+      '<span class="item-meta">' + expiryTag(it.expiry) + nsBadge(it.nutriscore) +  + '</span></button>' +
       '<div class="stepper"><button data-dec="' + it.id + '" aria-label="One less ' + esc(it.name) + '">−</button><span>' + (+it.quantity) + '</span><button data-inc="' + it.id + '" aria-label="One more ' + esc(it.name) + '">+</button></div>' +
       '</li>';
   }
+  function soonCount(list) { return list.filter(function (i) { var n = daysLeft(i.expiry); return n !== null && n <= 3; }).length; }
   function render() {
     window.kitchenItems = items.slice();
-    var counts = { all: items.length, fridge: 0, freezer: 0, pantry: 0 };
-    items.forEach(function (i) { if (counts[i.place] != null) counts[i.place]++; });
-    $('#filters').innerHTML = [['all', 'All']].concat(Object.keys(PLACES).map(function (k) { return [k, PLACES[k]]; }))
-      .map(function (p) { return '<button data-filter="' + p[0] + '" aria-pressed="' + (filter === p[0]) + '">' + p[1] + ' ' + counts[p[0]] + '</button>'; }).join('');
-
     var soon = sorted(items.filter(function (i) { var n = daysLeft(i.expiry); return n !== null && n <= 3; }));
     $('#summary').textContent = items.length ? items.length + ' item' + (items.length === 1 ? '' : 's') + (soon.length ? ' · ' + soon.length + ' to eat soon' : ' · nothing urgent') : '';
+
+    // kitchen drawing
+    Object.keys(PLACES).forEach(function (p) {
+      var inPlace = items.filter(function (i) { return i.place === p; });
+      var n = inPlace.length, s = soonCount(inPlace);
+      $('#km-count-' + p).textContent = n === 0 ? 'Empty' : n + ' item' + (n === 1 ? '' : 's');
+      var badge = $('#km-badge-' + p);
+      badge.style.display = s ? '' : 'none';
+      badge.querySelector('text').textContent = p === 'freezer' ? s + ' soon' : s + ' to eat soon';
+    });
     $('#soon').hidden = !soon.length;
     $('#soon-list').innerHTML = soon.map(function (it) {
       var n = daysLeft(it.expiry);
       return '<li><button class="soon-item' + (n < 0 ? ' expired' : n === 0 ? ' today' : '') + '" data-edit="' + it.id + '">' +
         '<span class="thumb small">' + thumb(it) + '</span>' +
-        '<span class="soon-name">' + esc(it.name) + '</span>' +
+        '<span class="soon-name">' + esc(it.name) + '<span class="soon-place">' + (PLACES[it.place] || '') + '</span></span>' +
         '<span class="soon-when">' + soonText(n) + '</span></button></li>';
     }).join('');
-
-    var list = sorted(filter === 'all' ? items : items.filter(function (i) { return i.place === filter; }));
     $('#empty').hidden = items.length > 0;
+
+    // inside one place
+    $('#home').hidden = view !== 'home';
+    $('#place-view').hidden = view === 'home';
+    if (view === 'home') return;
+    var list = sorted(items.filter(function (i) { return i.place === view; }));
+    $('#place-title').textContent = PLACES[view];
+    $('#place-count').textContent = list.length ? list.length + ' item' + (list.length === 1 ? '' : 's') : '';
     var groups = {};
     list.forEach(function (it) { var c = catOf(it); (groups[c] = groups[c] || []).push(it); });
     $('#list').innerHTML = CATS.filter(function (c) { return groups[c[0]]; }).map(function (c) {
-      return '<li class="group"><h2 class="group-title">' + catIcon(c[0]) + '<span>' + c[1] + '</span><span class="group-count">' + groups[c[0]].length + '</span></h2>' +
+      return '<li class="group"><h3 class="group-title">' + catIcon(c[0]) + '<span>' + c[1] + '</span><span class="group-count">' + groups[c[0]].length + '</span></h3>' +
         '<ul class="group-list">' + groups[c[0]].map(itemRow).join('') + '</ul></li>';
-    }).join('') || (items.length ? '<li class="muted empty-filter">Nothing here.</li>' : '');
+    }).join('') || '<li class="empty-filter"><p class="empty-title">Nothing in the ' + PLACES[view].toLowerCase() + ' yet</p><p class="muted">Tap <b>Add</b> to put something in.</p></li>';
   }
-  $('#filters').addEventListener('click', function (e) { var b = e.target.closest('[data-filter]'); if (!b) return; filter = b.dataset.filter; render(); });
+
+  /* ---------- moving between the kitchen and a place ---------- */
+  var cameFromHome = false;
+  function go(place) {
+    if (place && PLACES[place] && location.hash !== '#' + place) { cameFromHome = true; location.hash = place; }
+  }
+  function fromHash() {
+    var h = location.hash.replace('#', '');
+    view = PLACES[h] ? h : 'home';
+    if (view === 'home') cameFromHome = false;
+    window.scrollTo(0, 0);
+    render();
+  }
+  window.addEventListener('hashchange', fromHash);
+  $('#kitchen-map').addEventListener('click', function (e) { var g = e.target.closest('[data-place]'); if (g) go(g.dataset.place); });
+  $('#kitchen-map').addEventListener('keydown', function (e) {
+    var g = e.target.closest('[data-place]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(g.dataset.place); }
+  });
+  $('#back').addEventListener('click', function () {
+    if (cameFromHome) { cameFromHome = false; history.back(); }
+    else history.replaceState(null, '', location.pathname + location.search), fromHash();
+  });
+
   $('#soon-list').addEventListener('click', function (e) {
     var b = e.target.closest('[data-edit]'); if (!b) return;
     var it = items.find(function (x) { return x.id === b.dataset.edit; }); if (it) openSheet(it);
@@ -216,7 +251,6 @@
   });
 
   /* ---------- scanner ---------- */
-  $('#scan').addEventListener('click', openScanner);
   $('#scan-close').addEventListener('click', closeScanner);
   $('#scan-type').addEventListener('click', function () {
     closeScanner();
@@ -382,11 +416,13 @@
     else if (!opts.loading) { draft = {}; if (!opts.keepScan) fromScan = false; }
     $('#f-cat').value = it ? catOf(it) : 'other';
     $('#save-next').hidden = !!it || !fromScan;
+    $('#photo-btn').hidden = !!opts.loading || (!!draft.barcode && !!draft.image_url);
+    $('#photo-btn').textContent = draft.image_url ? 'Change photo' : 'Add photo';
     $('#sheet').hidden = false;
     $('#save').textContent = it ? 'Save' : 'Add to kitchen';
     $('#delete').hidden = !it;
     $('#f-qty').value = it ? +it.quantity : 1;
-    $('#f-place').value = it ? it.place : 'fridge';
+    $('#f-place').value = it ? it.place : (PLACES[view] ? view : 'fridge');
     $('#f-expiry').value = it && it.expiry ? it.expiry : '';
     if (opts.loading) {
       $('#p-title').textContent = 'Looking it up…'; $('#p-brand').textContent = 'Barcode ' + draft.barcode;
@@ -410,6 +446,8 @@
     $('#p-status').textContent = status || '';
     $('#f-name').value = draft.name || '';
     $('#f-cat').value = draft.category || (draft.name ? catFromName(draft.name) : (editing ? catOf(editing) : 'other'));
+    $('#photo-btn').hidden = !!draft.barcode && !!draft.image_url;
+    $('#photo-btn').textContent = draft.image_url ? 'Change photo' : 'Add photo';
   }
   function closeSheet() { $('#sheet').hidden = true; editing = null; fromScan = false; }
   $('#sheet-close').addEventListener('click', closeSheet);
@@ -422,7 +460,42 @@
     var d = e.target.closest('[data-days]');
     if (d) $('#f-expiry').value = d.dataset.days === '' ? '' : isoIn(+d.dataset.days);
   });
-  $('#add-manual').addEventListener('click', function () { openSheet(null); });
+  /* ---------- one Add button ---------- */
+  function openChoice() {
+    $('#choice-place').textContent = view === 'home' ? 'the kitchen' : 'the ' + PLACES[view].toLowerCase();
+    $('#add-choice').hidden = false;
+  }
+  function closeChoice() { $('#add-choice').hidden = true; }
+  $('#add').addEventListener('click', openChoice);
+  $('#choice-cancel').addEventListener('click', closeChoice);
+  $('#add-choice').addEventListener('click', function (e) { if (e.target.id === 'add-choice') closeChoice(); });
+  $('#choose-scan').addEventListener('click', function () { closeChoice(); openScanner(); });
+  $('#choose-type').addEventListener('click', function () { closeChoice(); openSheet(null); });
+
+  /* ---------- photo for typed items ---------- */
+  function shrinkPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var max = 360, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+      img.src = url;
+    });
+  }
+  $('#photo-input').addEventListener('change', async function (e) {
+    var f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      draft.image_url = await shrinkPhoto(f);
+      $('#p-img').innerHTML = '<img src="' + draft.image_url + '" alt="">';
+      $('#photo-btn').textContent = 'Change photo';
+    } catch (err) { toast('Could not use that photo.'); }
+  });
 
   var scanNext = false;
   $('#save-next').addEventListener('click', function () {
@@ -459,7 +532,7 @@
     if (r.error) { toast('Could not remove it.'); return; }
     toast(name + ' removed'); closeSheet(); load();
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('#scanner').hidden) closeScanner(); else if (!$('#sheet').hidden) closeSheet(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('#scanner').hidden) closeScanner(); else if (!$('#sheet').hidden) closeSheet(); else if (!$('#add-choice').hidden) closeChoice(); } });
 
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
   start();

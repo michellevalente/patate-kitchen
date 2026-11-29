@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -53,26 +53,65 @@
     </button>
   </header>
 
-  <section id="soon" class="soon-box" hidden aria-labelledby="soon-title">
-    <h2 id="soon-title" class="soon-title">Eat soon</h2>
-    <ul id="soon-list" class="soon-list"></ul>
-  </section>
+  <!-- Home: the kitchen drawing -->
+  <div id="home">
+    <svg id="kitchen-map" class="kitchen-map" viewBox="0 0 360 270" role="group" aria-label="Your kitchen">
+      <rect class="km-wall" x="0" y="0" width="360" height="246" rx="18"/>
+      <rect class="km-floor" x="0" y="246" width="360" height="24" rx="6"/>
+      <!-- fridge + freezer (one appliance) -->
+      <g class="km-spot" data-place="fridge" role="button" tabindex="0" aria-label="Open the fridge">
+        <rect class="km-body" x="22" y="18" width="142" height="150" rx="16"/>
+        <rect class="km-handle" x="144" y="44" width="7" height="46" rx="3.5"/>
+        <text class="km-label" x="40" y="52">Fridge</text>
+        <text class="km-count" x="40" y="80" id="km-count-fridge"></text>
+        <g class="km-badge" id="km-badge-fridge"><rect x="38" y="122" width="96" height="26" rx="13"/><text x="86" y="140" text-anchor="middle"></text></g>
+      </g>
+      <g class="km-spot" data-place="freezer" role="button" tabindex="0" aria-label="Open the freezer">
+        <rect class="km-body freezer" x="22" y="172" width="142" height="70" rx="16"/>
+        <rect class="km-handle" x="60" y="182" width="66" height="7" rx="3.5"/>
+        <text class="km-label" x="40" y="214">Freezer</text>
+        <text class="km-count small" x="40" y="232" id="km-count-freezer"></text>
+        <g class="km-badge" id="km-badge-freezer"><rect x="104" y="204" width="50" height="24" rx="12"/><text x="129" y="221" text-anchor="middle"></text></g>
+      </g>
+      <!-- pantry -->
+      <g class="km-spot" data-place="pantry" role="button" tabindex="0" aria-label="Open the pantry">
+        <rect class="km-body pantry" x="184" y="18" width="154" height="224" rx="14"/>
+        <rect class="km-shelf" x="196" y="98" width="130" height="5" rx="2"/>
+        <rect class="km-shelf" x="196" y="160" width="130" height="5" rx="2"/>
+        <rect class="km-jar" x="204" y="72" width="20" height="26" rx="5"/><rect class="km-jar" x="230" y="64" width="24" height="34" rx="5"/><rect class="km-jar alt" x="262" y="76" width="18" height="22" rx="5"/><rect class="km-jar" x="288" y="68" width="28" height="30" rx="6"/>
+        <rect class="km-jar alt" x="206" y="130" width="34" height="30" rx="5"/><rect class="km-jar" x="248" y="122" width="22" height="38" rx="5"/><rect class="km-jar alt" x="278" y="134" width="40" height="26" rx="5"/>
+        <text class="km-label" x="200" y="46">Pantry</text>
+        <text class="km-count small" x="290" y="46" text-anchor="middle" id="km-count-pantry"></text>
+        <g class="km-badge" id="km-badge-pantry"><rect x="212" y="196" width="98" height="26" rx="13"/><text x="261" y="214" text-anchor="middle"></text></g>
+      </g>
+    </svg>
 
-  <div class="filters" id="filters" role="group" aria-label="Filter by place"></div>
-
-  <ul id="list" class="list"></ul>
-  <div id="empty" class="empty" hidden>
-    <p class="empty-title">Your kitchen is empty</p>
-    <p class="muted">Tap <b>Scan</b> and point the camera at a barcode.</p>
+    <section id="soon" class="soon-box" hidden aria-labelledby="soon-title">
+      <h2 id="soon-title" class="soon-title">Eat soon</h2>
+      <ul id="soon-list" class="soon-list"></ul>
+    </section>
+    <div id="empty" class="empty" hidden>
+      <p class="empty-title">Your kitchen is empty</p>
+      <p class="muted">Tap <b>Add</b> to scan or type your first food.</p>
+    </div>
   </div>
 
-  <div class="dock">
-    <button id="add-manual" class="btn">Type it</button>
-    <button id="scan" class="btn primary big">
-      <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
-      Scan
-    </button>
+  <!-- Inside one place -->
+  <div id="place-view" hidden>
+    <div class="place-head">
+      <button id="back" class="icon-btn" aria-label="Back to the kitchen">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2 id="place-title"></h2>
+      <span id="place-count" class="muted small"></span>
+    </div>
+    <ul id="list" class="list"></ul>
   </div>
+
+  <button id="add" class="fab" type="button">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    Add
+  </button>
 </section>
 
 
@@ -100,6 +139,22 @@
   </div>
 </section>
 
+<!-- Add: choose how -->
+<section id="add-choice" class="overlay" hidden>
+  <div class="sheet-card choice-card" role="dialog" aria-modal="true" aria-labelledby="choice-title">
+    <h2 id="choice-title">Add to <span id="choice-place">the kitchen</span></h2>
+    <button id="choose-scan" class="choice" type="button">
+      <span class="choice-icon"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></span>
+      <span><b>Scan a barcode</b><span class="muted small">Name and photo filled in for you</span></span>
+    </button>
+    <button id="choose-type" class="choice" type="button">
+      <span class="choice-icon"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></span>
+      <span><b>Type it</b><span class="muted small">For fruit, veg, homemade food… add a photo if you like</span></span>
+    </button>
+    <button id="choice-cancel" class="btn wide" type="button">Cancel</button>
+  </div>
+</section>
+
 <!-- Product sheet -->
 <section id="sheet" class="overlay" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="p-title">
@@ -107,7 +162,11 @@
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
     <div class="product">
-      <div class="p-img" id="p-img"></div>
+      <div class="p-img-wrap">
+        <div class="p-img" id="p-img"></div>
+        <label id="photo-btn" class="photo-btn" for="photo-input" hidden>Add photo</label>
+        <input id="photo-input" type="file" accept="image/*" hidden>
+      </div>
       <div class="p-info">
         <p id="p-brand" class="muted small"></p>
         <h2 id="p-title">Product</h2>
@@ -158,6 +217,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
