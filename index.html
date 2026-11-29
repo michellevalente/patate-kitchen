@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
@@ -43,7 +43,6 @@
 
 <!-- Kitchen -->
 <section id="main" class="screen" hidden>
-<div id="tab-kitchen">
   <header class="top">
     <div>
       <h1>Kitchen</h1>
@@ -69,62 +68,8 @@
       Scan
     </button>
   </div>
-</div>
-
-<div id="tab-recipes" hidden>
-  <header class="top">
-    <div>
-      <h1>Recipes</h1>
-      <p id="r-summary" class="muted small">From what's in your kitchen</p>
-    </div>
-    <button id="r-more" class="btn small-btn" type="button">Other ideas</button>
-  </header>
-  <div id="r-soon" class="soon" hidden></div>
-  <p id="r-status" class="muted r-status"></p>
-  <div id="r-ready-wrap" hidden>
-    <h2 class="sec">Ready to cook</h2>
-    <p class="muted small sec-sub">You have everything.</p>
-    <div id="r-ready" class="r-groups"></div>
-  </div>
-  <div id="r-buy-wrap" hidden>
-    <h2 class="sec">Buy a few things</h2>
-    <p class="muted small sec-sub">Uses what you have, plus a short shopping list.</p>
-    <div id="r-buy" class="r-groups"></div>
-  </div>
-  <p class="muted tiny credit">Simple plates made from your kitchen. Photos of similar dishes from Spoonacular.</p>
-</div>
-
-<nav class="tabbar" aria-label="Sections">
-  <button data-tab="kitchen" aria-current="page">
-    <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 5v2M9 13v3"/></svg>
-    Kitchen
-  </button>
-  <button data-tab="recipes">
-    <svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg>
-    Recipes
-  </button>
-</nav>
 </section>
 
-<!-- Recipe sheet -->
-<section id="recipe" class="overlay" hidden>
-  <div class="sheet-card recipe-card" role="dialog" aria-modal="true" aria-labelledby="rc-title">
-    <button id="recipe-close" class="icon-btn over-img" aria-label="Close">
-      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <img id="rc-img" class="rc-img" alt="">
-    <div class="rc-body">
-      <h2 id="rc-title"></h2>
-      <div id="rc-tags" class="p-tags"></div>
-      <p id="rc-note" class="rc-note" hidden></p>
-      <h3>Ingredients</h3>
-      <ul id="rc-ings" class="rc-ings"></ul>
-      <h3>Steps</h3>
-      <ol id="rc-steps" class="rc-steps"></ol>
-      <p id="rc-links" class="rc-links"></p>
-    </div>
-  </div>
-</section>
 
 <!-- Scanner -->
 <section id="scanner" class="overlay dark" hidden>
@@ -205,7 +150,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=7"></script>
-<script src="recipes.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
