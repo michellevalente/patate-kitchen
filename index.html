@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -78,10 +78,19 @@
     </button>
     <p>Point the camera at the barcode</p>
   </div>
-  <div id="reader"></div>
+  <div id="reader">
+    <video id="scan-video" playsinline muted autoplay></video>
+    <div class="scan-frame" aria-hidden="true"><span class="scan-line"></span></div>
+    <button id="scan-torch" class="icon-btn light torch" aria-label="Flashlight" hidden>
+      <svg viewBox="0 0 24 24"><path d="M9 2h6l-1 6h-4zM10 8h4v13h-4z"/></svg>
+    </button>
+  </div>
+  <p id="scan-status" class="scan-status">Starting the camera…</p>
   <p id="scan-error" class="scan-error" role="alert"></p>
   <div class="scan-bottom">
-    <button id="scan-type" class="btn ghost-light">Type the barcode</button>
+    <label class="btn ghost-light" for="scan-photo">Take a photo</label>
+    <input id="scan-photo" type="file" accept="image/*" capture="environment" hidden>
+    <button id="scan-type" class="btn ghost-light">Type it</button>
   </div>
 </section>
 
@@ -139,8 +148,7 @@
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

@@ -10,7 +10,6 @@
   var filter = 'all';
   var editing = null;      // item being edited, or null for a new one
   var draft = {};          // product info for a new item
-  var scanner = null;
 
   /* ---------- helpers ---------- */
   function show(id) { ['login', 'setup', 'main'].forEach(function (s) { $('#' + s).hidden = s !== id; }); }
@@ -127,23 +126,115 @@
     closeScanner();
     openSheet(null, { manualBarcode: true });
   });
+  var stream = null, detector = null, loopTimer = null, scanning = false;
+  var FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+
+  async function getDetector() {
+    if (detector) return detector;
+    // Native reader (Android Chrome, recent iPhones) if it knows food barcodes...
+    try {
+      if ('BarcodeDetector' in window) {
+        var ok = await window.BarcodeDetector.getSupportedFormats();
+        if (ok.indexOf('ean_13') !== -1) { detector = new window.BarcodeDetector({ formats: FORMATS }); return detector; }
+      }
+    } catch (e) {}
+    // ...otherwise the ZXing engine (WebAssembly), which works everywhere.
+    var mod = await import('https://cdn.jsdelivr.net/npm/barcode-detector@2.3.1/pure/+esm');
+    detector = new mod.BarcodeDetector({ formats: FORMATS });
+    return detector;
+  }
+
+  function validCode(c) {
+    if (!/^\d{8}$|^\d{12,13}$/.test(c)) return false;
+    if (c.length !== 13) return true; // the reader already checks short codes
+    var d = c.split('').map(Number), check = d.pop(), sum = 0;
+    d.reverse().forEach(function (n, i) { sum += n * (i % 2 === 0 ? 3 : 1); });
+    return (10 - (sum % 10)) % 10 === check;
+  }
+
+  function setStatus(t) { $('#scan-status').textContent = t; }
+
   async function openScanner() {
     $('#scan-error').textContent = '';
+    $('#scan-torch').hidden = true;
     $('#scanner').hidden = false;
+    setStatus('Starting the camera…');
+    var detP = getDetector().catch(function (e) { console.error(e); return null; });
     try {
-      var F = window.Html5QrcodeSupportedFormats;
-      scanner = new window.Html5Qrcode('reader', { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E], verbose: false, useBarCodeDetectorIfSupported: true });
-      await scanner.start({ facingMode: 'environment' },
-        { fps: 12, qrbox: function (w, h) { var bw = Math.min(w * 0.85, 360); return { width: bw, height: Math.round(bw * 0.5) }; } },
-        onCode, function () {});
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+      });
     } catch (err) {
       console.error(err);
-      $('#scan-error').textContent = 'The camera could not start. Allow camera access for this app in your phone settings, or type the barcode instead.';
+      setStatus('');
+      $('#scan-error').textContent = (err && err.name === 'NotAllowedError')
+        ? 'The camera is blocked. Allow camera access for this site in your phone settings, or use "Take a photo".'
+        : 'The camera could not start. Use "Take a photo" or "Type it" instead.';
+      return;
     }
+    var video = $('#scan-video');
+    video.srcObject = stream;
+    try { await video.play(); } catch (e) {}
+    var track = stream.getVideoTracks()[0];
+    try {
+      var caps = track.getCapabilities ? track.getCapabilities() : {};
+      if (caps.focusMode && caps.focusMode.indexOf('continuous') !== -1) await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+      if (caps.torch) $('#scan-torch').hidden = false;
+    } catch (e) {}
+    var det = await detP;
+    if (!det) { setStatus(''); $('#scan-error').textContent = 'The barcode reader could not load. Check your internet and try again, or type the barcode.'; return; }
+    setStatus('Hold the barcode inside the frame, about 15 cm away');
+    scanning = true;
+    loop(det, video);
   }
+
+  async function loop(det, video) {
+    if (!scanning) return;
+    if (video.readyState >= 2 && video.videoWidth) {
+      try {
+        var found = await det.detect(video);
+        var hit = found.map(function (b) { return b.rawValue; }).filter(validCode)[0];
+        if (hit) { onCode(hit); return; }
+      } catch (e) { console.warn(e); }
+    }
+    loopTimer = setTimeout(function () { loop(det, video); }, 120);
+  }
+
+  var torchOn = false;
+  $('#scan-torch').addEventListener('click', async function () {
+    if (!stream) return;
+    torchOn = !torchOn;
+    try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: torchOn }] }); } catch (e) { torchOn = false; }
+  });
+
+  $('#scan-photo').addEventListener('change', async function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    setStatus('Reading the photo…'); $('#scan-error').textContent = '';
+    try {
+      var det = await getDetector();
+      var img = await createImageBitmap(file);
+      var found = await det.detect(img);
+      var hit = found.map(function (b) { return b.rawValue; }).filter(validCode)[0];
+      if (hit) { onCode(hit); return; }
+      setStatus('');
+      $('#scan-error').textContent = 'No barcode found in that photo. Try closer, sharp and well lit, or type the number.';
+    } catch (err) {
+      console.error(err);
+      setStatus('');
+      $('#scan-error').textContent = 'Could not read that photo. Try again or type the number.';
+    }
+  });
+
   async function closeScanner() {
+    scanning = false;
+    clearTimeout(loopTimer);
     $('#scanner').hidden = true;
-    if (scanner) { try { if (scanner.isScanning) await scanner.stop(); scanner.clear(); } catch (e) {} scanner = null; }
+    torchOn = false;
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    $('#scan-video').srcObject = null;
   }
   var busy = false;
   async function onCode(code) {
