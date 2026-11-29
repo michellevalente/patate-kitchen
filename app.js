@@ -40,7 +40,7 @@
     ['protein', 'Meat & fish', '<path d="M3 12c3-5 10-6 14 0-4 6-11 5-14 0z"/><path d="M17 12l4-3v6z"/>'],
     ['dairy', 'Dairy & eggs', '<path d="M8 3h8v3l2 3v12H6V9l2-3z"/><path d="M6 9h12"/>'],
     ['meals', 'Ready meals', '<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>'],
-    ['pantry', 'Pantry', '<path d="M8 3h8v3H8z"/><path d="M7 6h10a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/><path d="M6 11h12"/>'],
+    ['pantry', 'Staples', '<path d="M8 3h8v3H8z"/><path d="M7 6h10a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/><path d="M6 11h12"/>'],
     ['sweets', 'Sweets & snacks', '<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M14 9h.01M13 14h.01M9 15h.01"/>'],
     ['drinks', 'Drinks', '<path d="M7 4h10l-1.5 16a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/><path d="M7.5 9h9"/>'],
     ['other', 'Other', '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>']
