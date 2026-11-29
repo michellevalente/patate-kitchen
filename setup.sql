@@ -1,5 +1,5 @@
 -- Our Kitchen: run this once in Supabase (SQL Editor > New query > paste > Run).
--- 1) Replace the two emails below with yours and Antoine's before running.
+-- Only the emails listed below can see the kitchen. Add Antoine's later.
 
 create table if not exists public.items (
   id          uuid primary key default gen_random_uuid(),
@@ -20,8 +20,8 @@ alter table public.items enable row level security;
 drop policy if exists "Only our household" on public.items;
 create policy "Only our household" on public.items
   for all to authenticated
-  using      ((auth.jwt() ->> 'email') in ('YOUR_EMAIL@example.com', 'ANTOINE_EMAIL@example.com'))
-  with check ((auth.jwt() ->> 'email') in ('YOUR_EMAIL@example.com', 'ANTOINE_EMAIL@example.com'));
+  using      ((auth.jwt() ->> 'email') in ('michelle.valentes@gmail.com'))
+  with check ((auth.jwt() ->> 'email') in ('michelle.valentes@gmail.com'));
 
 -- Live updates: when one of you adds something, the other phone updates by itself.
 alter publication supabase_realtime add table public.items;
