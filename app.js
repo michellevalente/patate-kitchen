@@ -185,7 +185,8 @@
       badge.style.display = s ? '' : 'none';
       badge.querySelector('text').textContent = p === 'freezer' ? s + ' soon' : s + ' to eat soon';
     });
-    $('#soon').hidden = !soon.length;
+    var sn = $('#soon-n'); sn.hidden = !soon.length; sn.textContent = soon.length;
+    $('#soon-none').hidden = soon.length > 0;
     $('#soon-list').innerHTML = soon.map(function (it) {
       var n = daysLeft(it.expiry);
       return '<li><button class="soon-item' + (n < 0 ? ' expired' : n === 0 ? ' today' : '') + '" data-edit="' + it.id + '">' +
@@ -240,9 +241,14 @@
     else history.replaceState(null, '', location.pathname + location.search), fromHash();
   });
 
+  function closeSoon() { $('#soon-sheet').hidden = true; }
+  $('#soon-btn').addEventListener('click', function () { $('#soon-sheet').hidden = false; });
+  $('#soon-close').addEventListener('click', closeSoon);
+  $('#soon-sheet').addEventListener('click', function (e) { if (e.target.id === 'soon-sheet') closeSoon(); });
   $('#soon-list').addEventListener('click', function (e) {
     var b = e.target.closest('[data-edit]'); if (!b) return;
-    var it = items.find(function (x) { return x.id === b.dataset.edit; }); if (it) openSheet(it);
+    var it = items.find(function (x) { return x.id === b.dataset.edit; });
+    if (it) { closeSoon(); openSheet(it); }
   });
   $('#list').addEventListener('click', async function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -543,7 +549,7 @@
     if (r.error) { toast('Could not remove it.'); return; }
     toast(name + ' removed'); closeSheet(); load();
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('#scanner').hidden) closeScanner(); else if (!$('#sheet').hidden) closeSheet(); else if (!$('#add-choice').hidden) closeChoice(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('#scanner').hidden) closeScanner(); else if (!$('#sheet').hidden) closeSheet(); else if (!$('#soon-sheet').hidden) closeSoon(); else if (!$('#add-choice').hidden) closeChoice(); } });
 
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
   start();

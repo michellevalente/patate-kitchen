@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Patate's kitchen</title>
-<meta name="theme-color" content="#EDF1EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111713" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F8EFE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1F1612" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Patate">
@@ -15,8 +15,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 
@@ -55,6 +55,10 @@
       <h1 id="page-title">Patate's kitchen</h1>
       <p id="summary" class="summary"></p>
     </div>
+    <button id="soon-btn" class="soon-btn" type="button" aria-label="Eat soon" title="Eat soon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg>
+      <span id="soon-n" class="soon-n" hidden></span>
+    </button>
     <button id="add" class="add-btn" type="button">
       <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       Add
@@ -97,10 +101,6 @@
       </g>
     </svg>
 
-    <section id="soon" class="soon-box" hidden aria-labelledby="soon-title">
-      <h2 id="soon-title" class="soon-title">Eat soon</h2>
-      <ul id="soon-list" class="soon-list"></ul>
-    </section>
     <div id="empty" class="empty" hidden>
       <p class="empty-title">Your kitchen is empty</p>
       <p class="muted">Tap <b>Add</b> to scan or type your first food.</p>
@@ -152,6 +152,19 @@
       <span><b>Type it</b><span class="muted small">For fruit, veg, homemade food… add a photo if you like</span></span>
     </button>
     <button id="choice-cancel" class="btn wide" type="button">Cancel</button>
+  </div>
+</section>
+
+<!-- Eat soon -->
+<section id="soon-sheet" class="overlay" hidden>
+  <div class="sheet-card soon-card" role="dialog" aria-modal="true" aria-labelledby="soon-title">
+    <button id="soon-close" class="icon-btn" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 id="soon-title">Eat soon</h2>
+    <p class="muted small soon-sub">Expired or due in the next 3 days</p>
+    <ul id="soon-list" class="soon-list"></ul>
+    <p id="soon-none" class="soon-none muted" hidden>Nothing to eat in a hurry.</p>
   </div>
 </section>
 
@@ -217,6 +230,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
