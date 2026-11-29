@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Our Kitchen</title>
+<meta name="theme-color" content="#F7F5F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kitchen">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Sign in -->
+<section id="login" class="screen" hidden>
+  <div class="login-box">
+    <img src="icon-192.png" alt="" class="login-logo">
+    <h1>Our Kitchen</h1>
+    <p class="muted">Sign in with the account we created for you.</p>
+    <form id="login-form" autocomplete="on">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="btn primary wide" type="submit">Sign in</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<!-- Setup missing -->
+<section id="setup" class="screen" hidden>
+  <div class="login-box">
+    <h1>Almost there</h1>
+    <p class="muted">Open <b>config.js</b> and paste your Supabase address and key, then reload this page.</p>
+  </div>
+</section>
+
+<!-- Kitchen -->
+<section id="main" class="screen" hidden>
+  <header class="top">
+    <div>
+      <h1>Kitchen</h1>
+      <p id="summary" class="muted small"></p>
+    </div>
+    <button id="signout" class="icon-btn" aria-label="Sign out" title="Sign out">
+      <svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg>
+    </button>
+  </header>
+
+  <div class="filters" id="filters" role="group" aria-label="Filter by place"></div>
+
+  <ul id="list" class="list"></ul>
+  <div id="empty" class="empty" hidden>
+    <p class="empty-title">Your kitchen is empty</p>
+    <p class="muted">Tap <b>Scan</b> and point the camera at a barcode.</p>
+  </div>
+
+  <div class="dock">
+    <button id="add-manual" class="btn">Type it</button>
+    <button id="scan" class="btn primary big">
+      <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
+      Scan
+    </button>
+  </div>
+</section>
+
+<!-- Scanner -->
+<section id="scanner" class="overlay dark" hidden>
+  <div class="scan-top">
+    <button id="scan-close" class="icon-btn light" aria-label="Close scanner">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <p>Point the camera at the barcode</p>
+  </div>
+  <div id="reader"></div>
+  <p id="scan-error" class="scan-error" role="alert"></p>
+  <div class="scan-bottom">
+    <button id="scan-type" class="btn ghost-light">Type the barcode</button>
+  </div>
+</section>
+
+<!-- Product sheet -->
+<section id="sheet" class="overlay" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="p-title">
+    <button id="sheet-close" class="icon-btn" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="product">
+      <div class="p-img" id="p-img"></div>
+      <div class="p-info">
+        <p id="p-brand" class="muted small"></p>
+        <h2 id="p-title">Product</h2>
+        <div class="p-tags" id="p-tags"></div>
+      </div>
+    </div>
+    <p id="p-status" class="muted small"></p>
+
+    <form id="item-form" autocomplete="off">
+      <label for="f-name">Name</label>
+      <input id="f-name" required>
+      <div class="row">
+        <div class="col">
+          <label for="f-qty">How many</label>
+          <div class="stepper big">
+            <button type="button" data-step="-1" aria-label="Less">−</button>
+            <input id="f-qty" type="number" inputmode="decimal" min="0" step="any" value="1">
+            <button type="button" data-step="1" aria-label="More">+</button>
+          </div>
+        </div>
+        <div class="col">
+          <label for="f-place">Where</label>
+          <select id="f-place">
+            <option value="fridge">Fridge</option>
+            <option value="freezer">Freezer</option>
+            <option value="pantry">Pantry</option>
+          </select>
+        </div>
+      </div>
+      <label for="f-expiry">Use by</label>
+      <input id="f-expiry" type="date">
+      <div class="chips">
+        <button type="button" class="chip" data-days="3">3 days</button>
+        <button type="button" class="chip" data-days="7">1 week</button>
+        <button type="button" class="chip" data-days="30">1 month</button>
+        <button type="button" class="chip" data-days="">No date</button>
+      </div>
+      <button id="save" class="btn primary wide big" type="submit">Add to kitchen</button>
+      <button id="delete" class="btn danger wide" type="button" hidden>Remove from kitchen</button>
+    </form>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
