@@ -41,6 +41,7 @@
   async function start() {
     if (!configured() || !window.supabase) { show('setup'); return; }
     sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+    window.kitchenSb = sb;
     var res = await sb.auth.getSession();
     if (res.data && res.data.session) enterApp(); else show('login');
     sb.auth.onAuthStateChange(function (ev, session) { if (ev === 'SIGNED_OUT') show('login'); });

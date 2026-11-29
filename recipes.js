@@ -1,13 +1,10 @@
-/* Recipes tab: real recipes (TheMealDB) matched against what is in the kitchen.
+/* Recipes tab: real recipes (Spoonacular) matched against what is in the kitchen.
    Food that expires soon counts most. No meat (Michelle); cheese is flagged (Antoine). */
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
-  var API = 'https://www.themealdb.com/api/json/v1/1/search.php?f=';
-  var CACHE_KEY = 'mealdb_v1', CACHE_DAYS = 14;
-  var SKIP_CATEGORIES = ['Beef', 'Chicken', 'Lamb', 'Pork', 'Goat', 'Breakfast', 'Dessert'];
   var PER_LEVEL = 2;
 
   /* ---------- words ---------- */
@@ -156,59 +153,68 @@
   function isMeat(n) { return any(n, MEAT) && !contains(n, MEAT_OK.map(function (w) { return ' ' + w; })); }
   function isCheese(n) { return any(n, CHEESE); }
 
-  /* ---------- data ---------- */
-  var meals = null, loading = null;
+  /* ---------- data: Spoonacular, through our private Supabase function ---------- */
+  // How each kind of food is named when we ask Spoonacular
+  var QUERY_NAME = { 'white fish': 'cod', 'salad leaves': 'lettuce', 'spring onion': 'green onions', 'chilli': 'chili pepper',
+    'pastry': 'puff pastry', 'cheese': 'cheese', 'stock': '', 'nuts': '', 'seafood': 'seafood' };
+  var NOT_A_MEAL = /cake|cookie|muffin|smoothie|pancake|brownie|dessert|ice cream|cocktail|shake|frosting|pudding|cupcake|fudge|biscuit|scone|crepe|waffle|granola|oatmeal|porridge|latte|juice|lemonade|dressing|\bdip\b|bread|\bjam\b|syrup|sorbet|parfait|truffle|candy|\bbars?\b|\btea\b|coffee|punch|mousse|custard|sangria|margarita|mojito|breakfast|french toast|sauce\b|marinade|vinaigrette|spread|butter\b|icing|glaze|cereal|toast\b/i;
+  var FIND_CACHE = 'spoon_find_v1', FIND_HOURS = 12;
 
-  function trim(m) {
-    var ings = [];
-    for (var i = 1; i <= 20; i++) {
-      var name = (m['strIngredient' + i] || '').trim();
-      if (name) ings.push([name, (m['strMeasure' + i] || '').trim()]);
-    }
-    return { id: m.idMeal, name: m.strMeal, cat: m.strCategory, area: m.strArea, img: m.strMealThumb, yt: m.strYoutube, src: m.strSource, instr: m.strInstructions || '', ings: ings };
+  function call(payload) {
+    var sb = window.kitchenSb;
+    if (!sb) return Promise.reject(new Error('Please sign in again.'));
+    return sb.functions.invoke('recipes', { body: payload }).then(async function (r) {
+      if (!r.error) return r.data;
+      var msg = 'Could not load recipes. Check your internet and try again.';
+      try { var j = await r.error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+      throw new Error(msg);
+    });
   }
 
-  var BREADY = /bread|bakes|lefse|flatbread|roti|chapati|naan|biscuit|scone|\bbuns?\b|pudding|dobladitas|feteer|tendir|chorey|fried dumpling|bannock|damper|arepa|pita|focaccia|crumpet|muffin|pancake/i;
-  function prepare(list) {
-    var out = list.filter(function (m) { return SKIP_CATEGORIES.indexOf(m.cat) === -1; }).map(function (m) {
-      var hasMeat = false, cheese = false;
-      m.ings.forEach(function (g) { var n = norm(g[0]); if (isMeat(n)) hasMeat = true; if (isCheese(n)) cheese = true; });
-      m.meat = hasMeat; m.cheese = cheese;
-      m.parsed = m.ings.map(function (g) {
-        var n = norm(g[0]);
-        return { name: g[0], qty: g[1], n: n, staple: !!STAPLE_SET[n], spice: !!SPICE_SET[n], concepts: conceptsOf(n, true), chickenStock: /chicken|beef/.test(n) && /stock|bouillon|cube|powder/.test(n) };
+  function queryNames(stock) {
+    var best = {};
+    stock.forEach(function (s) {
+      s.concepts.forEach(function (ci) {
+        var label = CONCEPTS[ci].label;
+        var q = QUERY_NAME.hasOwnProperty(label) ? QUERY_NAME[label] : label;
+        if (!q) return;
+        if (!best[q] || best[q] < s.w) best[q] = s.w;
       });
-      m.effort = m.ings.length + m.instr.length / 250 + splitSteps(m.instr).length * 0.3;
-      m.main = ['Side', 'Starter', 'Miscellaneous'].indexOf(m.cat) === -1;
-      m.bready = !m.main && BREADY.test(m.name);
-      return m;
-    }).filter(function (m) { return !m.meat && !m.bready; });
-    // Split into three levels by effort: easiest 40%, middle 35%, hardest 25%
-    var sorted = out.map(function (m) { return m.effort; }).sort(function (a, b) { return a - b; });
-    var e1 = sorted[Math.floor(sorted.length * 0.40)], e2 = sorted[Math.floor(sorted.length * 0.75)];
-    out.forEach(function (m) { m.level = m.effort <= e1 ? 'easy' : m.effort <= e2 ? 'medium' : 'hard'; });
-    return out;
+    });
+    return Object.keys(best).sort(function (x, y) { return best[y] - best[x] || (x < y ? -1 : 1); }).slice(0, 20);
   }
 
-  function load() {
-    if (meals) return Promise.resolve(meals);
-    if (loading) return loading;
+  var pool = null, poolKey = '', pending = null;
+  function loadPool(stock) {
+    var names = queryNames(stock);
+    var key = names.slice().sort().join(',');
+    if (!names.length) return Promise.resolve([]);
+    if (pool && poolKey === key) return Promise.resolve(pool);
     try {
-      var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-      if (c && c.t && Date.now() - c.t < CACHE_DAYS * 864e5 && c.meals && c.meals.length) { meals = prepare(c.meals); return Promise.resolve(meals); }
+      var c = JSON.parse(localStorage.getItem(FIND_CACHE) || 'null');
+      if (c && c.key === key && Date.now() - c.t < FIND_HOURS * 36e5) { pool = c.data; poolKey = key; return Promise.resolve(pool); }
     } catch (e) {}
-    var letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
-    loading = Promise.all(letters.map(function (l) {
-      return fetch(API + l).then(function (r) { return r.json(); }).then(function (j) { return j.meals || []; }).catch(function () { return []; });
-    })).then(function (res) {
-      var raw = [].concat.apply([], res).map(trim).filter(function (m) { return SKIP_CATEGORIES.indexOf(m.cat) === -1; });
-      if (!raw.length) throw new Error('no recipes');
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), meals: raw })); } catch (e) {}
-      meals = prepare(raw);
-      loading = null;
-      return meals;
-    }, function (e) { loading = null; throw e; });
-    return loading;
+    if (pending && pending.key === key) return pending.p;
+    var p = call({ action: 'find', ingredients: names }).then(function (data) {
+      pool = Array.isArray(data) ? data : []; poolKey = key; pending = null;
+      try { localStorage.setItem(FIND_CACHE, JSON.stringify({ key: key, t: Date.now(), data: pool })); } catch (e) {}
+      return pool;
+    }, function (e) { pending = null; throw e; });
+    pending = { key: key, p: p };
+    return p;
+  }
+
+  function loadInfo(id) {
+    var k = 'spoon_info_' + id;
+    try { var c = JSON.parse(localStorage.getItem(k) || 'null'); if (c) return Promise.resolve(c); } catch (e) {}
+    return call({ action: 'info', id: id }).then(function (d) {
+      var slim = { id: d.id, title: d.title, image: d.image, minutes: d.readyInMinutes, servings: d.servings, source: d.sourceUrl,
+        ings: (d.extendedIngredients || []).map(function (x) { return { id: x.id, name: x.name, text: x.original }; }),
+        steps: ((d.analyzedInstructions || [])[0] || { steps: [] }).steps.map(function (st) { return st.step; }),
+        text: d.instructions || '' };
+      try { localStorage.setItem(k, JSON.stringify(slim)); } catch (e) {}
+      return slim;
+    });
   }
 
   /* ---------- matching ---------- */
@@ -244,112 +250,108 @@
     });
   }
 
-  function findHave(ing, stock) {
-    if (ing.concepts.length) {
-      for (var i = 0; i < stock.length; i++) {
-        var s = stock[i];
-        for (var j = 0; j < ing.concepts.length; j++) if (s.concepts.indexOf(ing.concepts[j]) !== -1) return s;
-      }
-      return null;
-    }
-    // No known concept: try the plain words (for products named in English)
-    var key = ing.n.trim();
-    if (key.length < 3) return null;
-    for (var k = 0; k < stock.length; k++) if (!stock[k].ready && hasWord(stock[k].n, key)) return stock[k];
+  function stockFor(name, stock) {
+    var cs = conceptsOf(norm(name), true);
+    for (var i = 0; i < stock.length; i++) for (var j = 0; j < cs.length; j++) if (stock[i].concepts.indexOf(cs[j]) !== -1) return stock[i];
     return null;
   }
 
-  function evaluate(m, stock) {
-    var used = [], usedIds = {}, buy = [], check = [], score = 0;
-    var rows = m.parsed.map(function (ing) {
-      if (ing.staple) return { ing: ing, st: 'staple' };
-      var s = findHave(ing, stock);
-      if (s) {
-        if (!usedIds[s.item.id]) { usedIds[s.item.id] = 1; used.push(s); score += s.w; }
-        return { ing: ing, st: 'have', from: s };
-      }
-      if (ing.spice) { check.push(ing.name); return { ing: ing, st: 'check' }; }
-      buy.push(ing.name);
-      return { ing: ing, st: 'buy' };
+  function evaluate(r, stock) {
+    var used = r.usedIngredients || [], missed = r.missedIngredients || [];
+    var names = used.concat(missed).map(function (x) { return norm(x.name); });
+    if (names.some(isMeat) || NOT_A_MEAL.test(r.title)) return null;
+    var items = [], ids = {}, score = 0, from = {};
+    used.forEach(function (u) {
+      var s = stockFor(u.name, stock);
+      if (s) { from[u.id] = s; if (!ids[s.item.id]) { ids[s.item.id] = 1; items.push(s); score += s.w; } }
     });
-    score -= buy.length * 0.7 + check.length * 0.1;
-    if (m.cheese) score -= 0.5;
-    if (m.main) score += 1;
-    return { meal: m, rows: rows, used: used, buy: buy, check: check, score: score };
+    if (!items.length) items = [], score = used.length * 0.5;
+    var cheese = names.some(isCheese);
+    score -= missed.length * 0.6 + (cheese ? 0.5 : 0);
+    return { id: r.id, title: r.title, image: r.image, used: used, missed: missed, items: items, from: from, cheese: cheese,
+      size: used.length + missed.length, score: score };
   }
 
   /* ---------- view ---------- */
-  var seen = {}, lastPicked = [];
+  var seen = {}, lastPicked = [], results = {};
+  var LEVEL_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'More effort' };
+
+  function setLevels(list) {
+    var sizes = list.map(function (r) { return r.size; }).sort(function (a, b) { return a - b; });
+    var e1 = sizes[Math.floor(sizes.length * 0.4)] || 0, e2 = sizes[Math.floor(sizes.length * 0.75)] || 0;
+    list.forEach(function (r) { r.level = r.size <= e1 ? 'easy' : r.size <= e2 ? 'medium' : 'hard'; });
+  }
 
   function pick(list, n) {
     var levels = { easy: [], medium: [], hard: [] };
-    list.forEach(function (r) { levels[r.meal.level].push(r); });
+    list.forEach(function (r) { levels[r.level].push(r); });
     var out = {};
     Object.keys(levels).forEach(function (lv) {
-      var fresh = levels[lv].filter(function (r) { return !seen[r.meal.id]; });
-      if (fresh.length < n) { levels[lv].forEach(function (r) { delete seen[r.meal.id]; }); fresh = levels[lv]; }
+      var fresh = levels[lv].filter(function (r) { return !seen[r.id]; });
+      if (fresh.length < n) { levels[lv].forEach(function (r) { delete seen[r.id]; }); fresh = levels[lv]; }
       out[lv] = fresh.slice(0, n);
     });
     return out;
   }
 
+  function short(s) { s = String(s || ''); return s.length > 24 ? s.slice(0, 22) + '…' : s; }
+
   function card(r) {
-    var m = r.meal;
-    var usedTxt = r.used.slice().sort(function (a, b) { return b.w - a.w; }).slice(0, 3).map(function (s) {
+    var usedTxt = r.items.slice().sort(function (a, b) { return b.w - a.w; }).slice(0, 3).map(function (s) {
       var w = whenText(s.days);
       return w ? '<b>' + esc(short(s.item.name)) + ' (' + w + ')</b>' : esc(short(s.item.name));
     }).join(', ');
-    var extra = r.buy.length ? '<p class="r-miss">Buy: <b>' + esc(r.buy.slice(0, 4).join(', ')) + '</b></p>' : '';
-    return '<button class="r-card" data-id="' + esc(m.id) + '" type="button">' +
-      '<img src="' + esc(m.img) + '/medium" alt="" loading="lazy">' +
-      '<span class="r-info"><span class="r-name">' + esc(m.name) + '</span>' +
-      (usedTxt ? '<span class="r-meta">Uses ' + usedTxt + '</span>' : '') +
-      extra + (m.cheese ? '<span class="tag warn" style="justify-self:start">Cheese</span>' : '') +
+    var buy = r.missed.length ? '<span class="r-miss">Buy: <b>' + esc(r.missed.slice(0, 4).map(function (m) { return m.name; }).join(', ')) + (r.missed.length > 4 ? '…' : '') + '</b></span>' : '';
+    return '<button class="r-card" data-id="' + r.id + '" type="button">' +
+      '<img src="' + esc(r.image) + '" alt="" loading="lazy">' +
+      '<span class="r-info"><span class="r-name">' + esc(r.title) + '</span>' +
+      (usedTxt ? '<span class="r-meta">Uses ' + usedTxt + '</span>' : '') + buy +
+      (r.cheese ? '<span class="tag warn" style="justify-self:start">Cheese</span>' : '') +
       '</span></button>';
   }
-  function short(s) { s = String(s || ''); return s.length > 24 ? s.slice(0, 22) + '…' : s; }
 
   function groups(byLevel) {
-    var names = { easy: 'Easy', medium: 'Medium', hard: 'More effort' };
     return ['easy', 'medium', 'hard'].filter(function (lv) { return byLevel[lv].length; }).map(function (lv) {
-      return '<div><p class="r-level">' + names[lv] + '</p><div class="r-row">' + byLevel[lv].map(card).join('') + '</div></div>';
+      return '<div><p class="r-level">' + LEVEL_NAMES[lv] + '</p><div class="r-row">' + byLevel[lv].map(card).join('') + '</div></div>';
     }).join('');
   }
 
-  var results = {};
-
+  var renderToken = 0;
   function render() {
     if ($('#tab-recipes').hidden) return;
+    var token = ++renderToken;
     var stock = kitchen();
     var soon = stock.filter(function (s) { return s.days !== null && s.days >= 0 && s.days <= 3; }).sort(function (a, b) { return a.days - b.days; });
     $('#r-soon').hidden = !soon.length;
     $('#r-soon').innerHTML = '<b>Use soon:</b> ' + soon.map(function (s) { return esc(short(s.item.name)) + ' (' + whenText(s.days) + ')'; }).join(', ');
 
-    if (!stock.length) {
-      $('#r-status').textContent = 'Add food to your kitchen first, then come back here for ideas.';
+    if (!queryNames(stock).length) {
+      $('#r-status').textContent = 'Add some food to your kitchen first (vegetables, fish, eggs, pasta…), then come back here for ideas.';
       $('#r-ready-wrap').hidden = $('#r-buy-wrap').hidden = true;
       return;
     }
-    if (!meals) {
-      $('#r-status').textContent = 'Finding recipes…';
-      load().then(render, function () { $('#r-status').textContent = 'Could not load recipes. Check your internet and try again.'; });
-      return;
-    }
-    $('#r-status').textContent = '';
-    var all = meals.map(function (m) { return evaluate(m, stock); }).filter(function (r) { return r.used.length; });
-    all.forEach(function (r) { results[r.meal.id] = r; });
-    var byScore = function (a, b) { return b.score - a.score; };
-    var ready = all.filter(function (r) { return !r.buy.length && r.used.length >= 2; }).sort(byScore);
-    var buy = all.filter(function (r) { return r.buy.length && r.buy.length <= 4; }).sort(byScore);
-
-    var pr = pick(ready, PER_LEVEL), pb = pick(buy, PER_LEVEL);
-    lastPicked = [];
-    [pr, pb].forEach(function (g) { Object.keys(g).forEach(function (lv) { g[lv].forEach(function (r) { lastPicked.push(r.meal.id); }); }); });
-
-    var readyHtml = groups(pr), buyHtml = groups(pb);
-    $('#r-ready-wrap').hidden = !readyHtml; $('#r-ready').innerHTML = readyHtml;
-    $('#r-buy-wrap').hidden = !buyHtml; $('#r-buy').innerHTML = buyHtml;
-    if (!readyHtml && !buyHtml) $('#r-status').textContent = 'No match yet. Add a few more things to your kitchen.';
+    if (!pool || poolKey !== queryNames(stock).slice().sort().join(',')) $('#r-status').textContent = 'Finding recipes…';
+    loadPool(stock).then(function (list) {
+      if (token !== renderToken) return;
+      $('#r-status').textContent = '';
+      var all = list.map(function (r) { return evaluate(r, stock); }).filter(Boolean);
+      setLevels(all);
+      all.forEach(function (r) { results[r.id] = r; });
+      var byScore = function (a, b) { return b.score - a.score; };
+      var ready = all.filter(function (r) { return !r.missed.length && r.used.length >= 2; }).sort(byScore);
+      var buy = all.filter(function (r) { return r.missed.length && r.missed.length <= 5; }).sort(byScore);
+      var pr = pick(ready, PER_LEVEL), pb = pick(buy, PER_LEVEL);
+      lastPicked = [];
+      [pr, pb].forEach(function (g) { Object.keys(g).forEach(function (lv) { g[lv].forEach(function (r) { lastPicked.push(r.id); }); }); });
+      var readyHtml = groups(pr), buyHtml = groups(pb);
+      $('#r-ready-wrap').hidden = !readyHtml; $('#r-ready').innerHTML = readyHtml;
+      $('#r-buy-wrap').hidden = !buyHtml; $('#r-buy').innerHTML = buyHtml;
+      if (!readyHtml && !buyHtml) $('#r-status').textContent = 'No match yet. Add a few more things to your kitchen.';
+    }, function (e) {
+      if (token !== renderToken) return;
+      $('#r-status').textContent = e.message;
+      $('#r-ready-wrap').hidden = $('#r-buy-wrap').hidden = true;
+    });
   }
 
   $('#r-more').addEventListener('click', function () {
@@ -359,46 +361,53 @@
   });
 
   /* ---------- recipe sheet ---------- */
-  function splitSteps(t) {
-    return String(t || '').split(/\r?\n+/).map(function (s) { return s.replace(/^\s*(step\s*\d+[:.)]?|\d+[.)])\s*/i, '').trim(); })
-      .filter(function (s) { return s.length > 2 && !/^step\s*\d*$/i.test(s); });
+  function ingRows(list, r) {
+    var usedIds = {}, missedIds = {};
+    r.used.forEach(function (u) { usedIds[u.id] = u; });
+    r.missed.forEach(function (m) { missedIds[m.id] = m; });
+    return list.map(function (x) {
+      var st, label;
+      if (usedIds[x.id]) {
+        st = 'have'; var s = r.from[x.id];
+        label = '<span class="from">' + (s ? 'You have: ' + esc(s.item.name) + (whenText(s.days) ? ' · ' + whenText(s.days) : '') : 'You have it') + '</span>';
+      } else if (missedIds[x.id]) { st = 'buy'; label = '<span class="lbl">To buy</span>'; }
+      else { st = 'staple'; label = '<span class="from">Cupboard</span>'; }
+      return '<li class="' + st + '"><span class="dot"></span><span>' + esc(x.text || x.name) + label + '</span><span class="qty"></span></li>';
+    }).join('');
   }
 
   function openRecipe(id) {
     var r = results[id]; if (!r) return;
-    var m = r.meal;
-    $('#rc-img').src = m.img;
-    $('#rc-title').textContent = m.name;
-    var lvl = { easy: 'Easy', medium: 'Medium', hard: 'More effort' }[m.level];
-    $('#rc-tags').innerHTML = '<span class="tag ok">' + lvl + '</span>' +
-      (m.area && m.area !== 'Unknown' ? '<span class="tag">' + esc(m.area) + '</span>' : '') +
-      '<span class="tag">' + esc(m.cat) + '</span>' +
-      (r.buy.length ? '<span class="tag warn">Buy ' + r.buy.length + '</span>' : '<span class="tag ok">You have everything</span>');
-    var notes = [];
-    if (m.cheese) notes.push('Has cheese: leave it out of Antoine’s plate.');
-    if (r.rows.some(function (x) { return x.ing.chickenStock; })) notes.push('Uses meat stock: vegetable stock works instead.');
-    $('#rc-note').hidden = !notes.length; $('#rc-note').textContent = notes.join(' ');
-    $('#rc-ings').innerHTML = r.rows.map(function (x) {
-      var label = '', cls = x.st;
-      if (x.st === 'have') label = '<span class="from">You have: ' + esc(x.from.item.name) + (whenText(x.from.days) ? ' · ' + whenText(x.from.days) : '') + '</span>';
-      else if (x.st === 'staple') label = '<span class="from">Cupboard</span>';
-      else if (x.st === 'check') label = '<span class="from">Check the cupboard</span>';
-      else label = '<span class="lbl">To buy</span>';
-      return '<li class="' + cls + '"><span class="dot"></span><span>' + esc(x.ing.name) + label + '</span><span class="qty">' + esc(x.ing.qty) + '</span></li>';
-    }).join('');
-    $('#rc-steps').innerHTML = splitSteps(m.instr).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
-    var links = [];
-    if (m.yt) links.push('<a href="' + esc(m.yt) + '" target="_blank" rel="noopener">Watch the video</a>');
-    if (m.src) links.push('<a href="' + esc(m.src) + '" target="_blank" rel="noopener">Original recipe</a>');
-    $('#rc-links').innerHTML = links.join('');
+    $('#rc-img').src = r.image;
+    $('#rc-title').textContent = r.title;
+    var tags = function (minutes) {
+      return '<span class="tag ok">' + LEVEL_NAMES[r.level] + '</span>' + (minutes ? '<span class="tag">' + minutes + ' min</span>' : '') +
+        (r.missed.length ? '<span class="tag warn">Buy ' + r.missed.length + '</span>' : '<span class="tag ok">You have everything</span>');
+    };
+    $('#rc-tags').innerHTML = tags();
+    $('#rc-note').hidden = !r.cheese; $('#rc-note').textContent = r.cheese ? 'Has cheese: leave it out of Antoine’s plate.' : '';
+    $('#rc-ings').innerHTML = ingRows(r.used.concat(r.missed).map(function (x) { return { id: x.id, name: x.name, text: x.original }; }), r);
+    $('#rc-steps').innerHTML = '<li class="muted">Loading the steps…</li>';
+    $('#rc-links').innerHTML = '';
     $('#recipe').hidden = false;
     $('#recipe .recipe-card').scrollTop = 0;
+    loadInfo(id).then(function (d) {
+      if ($('#recipe').hidden || $('#rc-title').textContent !== r.title) return;
+      if (d.image) $('#rc-img').src = d.image;
+      $('#rc-tags').innerHTML = tags(d.minutes);
+      if (d.ings.length) $('#rc-ings').innerHTML = ingRows(d.ings, r);
+      var steps = d.steps.length ? d.steps : String(d.text).replace(/<[^>]+>/g, '\n').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      $('#rc-steps').innerHTML = steps.length ? steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li>See the original recipe for the steps.</li>';
+      $('#rc-links').innerHTML = d.source ? '<a href="' + esc(d.source) + '" target="_blank" rel="noopener">Original recipe</a>' : '';
+    }, function (e) {
+      $('#rc-steps').innerHTML = '<li>' + esc(e.message) + '</li>';
+    });
   }
   function closeRecipe() { $('#recipe').hidden = true; }
 
   document.addEventListener('click', function (e) {
-    var c = e.target.closest && e.target.closest('.r-card');
-    if (c) openRecipe(c.getAttribute('data-id'));
+    var cEl = e.target.closest && e.target.closest('.r-card');
+    if (cEl) openRecipe(cEl.getAttribute('data-id'));
   });
   $('#recipe-close').addEventListener('click', closeRecipe);
   $('#recipe').addEventListener('click', function (e) { if (e.target.id === 'recipe') closeRecipe(); });
@@ -419,9 +428,6 @@
   });
   document.addEventListener('kitchen:changed', render);
 
-  // Start loading recipes in the background once signed in
-  document.addEventListener('kitchen:changed', function once() { document.removeEventListener('kitchen:changed', once); load().catch(function () {}); });
-
   // for testing
-  window.__recipes = { load: load, evaluate: evaluate, kitchen: kitchen, conceptsOf: conceptsOf, norm: norm, get meals() { return meals; } };
+  window.__recipes = { kitchen: kitchen, queryNames: queryNames, evaluate: evaluate, conceptsOf: conceptsOf, norm: norm };
 })();
