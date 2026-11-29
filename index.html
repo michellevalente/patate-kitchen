@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 
@@ -68,48 +68,61 @@
   <!-- Home: the kitchen drawing -->
   <div id="home">
     <svg id="kitchen-map" class="kitchen-map" viewBox="0 0 360 390" role="group" aria-label="Your kitchen">
-      <rect class="km-wall" x="0" y="0" width="360" height="318" rx="26"/>
-      <path class="km-floor" d="M0 306H360V364a26 26 0 0 1-26 26H26A26 26 0 0 1 0 364Z"/>
-      <path class="km-tile" d="M0 332H360M0 358H360M72 306L40 390M152 306L136 390M232 306L240 390M312 306L342 390"/>
-      <!-- picture frame -->
-      <g transform="translate(20 56)"><rect class="km-frame" width="46" height="58" rx="7"/><rect class="km-paper" x="6" y="6" width="34" height="46" rx="4"/><circle class="km-tomato" cx="23" cy="31" r="10"/><path class="km-leaf" d="M23 21c0-5 3-7 7-7c-1 5-3 7-7 7z"/></g>
-      <!-- lamp -->
-      <path class="km-cord" d="M170 0V30"/>
-      <path class="km-lamp" d="M148 54a22 24 0 0 1 44 0z" transform="translate(0 -2)"/>
-      <ellipse class="km-bulb" cx="170" cy="55" rx="13" ry="4"/>
-      <!-- plant in a pot on the floor -->
-      <ellipse class="km-leaf" cx="34" cy="244" rx="10" ry="24" transform="rotate(-26 34 244)"/>
-      <ellipse class="km-leaf2" cx="56" cy="238" rx="10" ry="27" transform="rotate(22 56 238)"/>
-      <ellipse class="km-leaf" cx="45" cy="230" rx="9" ry="23"/>
-      <path class="km-pot" d="M26 268h38l-5 38H31z"/><rect class="km-pot-rim" x="22" y="262" width="46" height="9" rx="4.5"/>
-      <!-- fridge + freezer: one appliance, two doors -->
-      <ellipse class="km-shadow" cx="140" cy="314" rx="64" ry="6"/>
-      <rect class="km-fridge-back" x="82" y="72" width="116" height="242" rx="24"/>
+      <rect class="km-wall" x="0" y="0" width="360" height="300" rx="26"/>
+      <path class="km-floor" d="M0 282H360V364a26 26 0 0 1-26 26H26A26 26 0 0 1 0 364Z"/>
+      <path class="km-tile" d="M0 306H360M0 336H360M0 370H360M64 282L22 390M150 282L128 390M232 282L242 390M312 282L344 390"/>
+      <!-- poster of Patate -->
+      <g transform="translate(14 52)">
+        <rect class="km-frame" width="58" height="72" rx="8"/>
+        <rect class="km-paper" x="5" y="5" width="48" height="62" rx="4"/>
+        <clipPath id="poster-clip"><rect x="5" y="5" width="48" height="62" rx="4"/></clipPath>
+        <image href="patate-poster.jpg" x="5" y="5" width="48" height="62" preserveAspectRatio="xMidYMid slice" clip-path="url(#poster-clip)"/>
+      </g>
+      <!-- pendant lamp -->
+      <path class="km-cord" d="M205 0V34"/>
+      <rect class="km-lamp-cap" x="199" y="32" width="12" height="7" rx="3"/>
+      <ellipse class="km-glow" cx="205" cy="78" rx="40" ry="14"/>
+      <path class="km-lamp" d="M180 66C180 50 191 40 205 40C219 40 230 50 230 66Z"/>
+      <path class="km-lamp-hi" d="M188 62C189 54 195 47 202 45C196 50 193 56 192 62Z"/>
+      <rect class="km-lamp-rim" x="177" y="64" width="56" height="6" rx="3"/>
+      <ellipse class="km-bulb" cx="205" cy="72" rx="10" ry="4.5"/>
+      <!-- plant in a pot, standing on the floor -->
+      <ellipse class="km-shadow" cx="46" cy="322" rx="28" ry="5"/>
+      <ellipse class="km-leaf" cx="34" cy="254" rx="10" ry="24" transform="rotate(-26 34 254)"/>
+      <ellipse class="km-leaf2" cx="57" cy="248" rx="10" ry="27" transform="rotate(22 57 248)"/>
+      <ellipse class="km-leaf" cx="46" cy="240" rx="9" ry="23"/>
+      <path class="km-pot" d="M27 284h38l-5 38H32z"/><rect class="km-pot-rim" x="23" y="277" width="46" height="9" rx="4.5"/>
+      <!-- fridge on top, freezer below: one appliance -->
+      <ellipse class="km-shadow" cx="140" cy="324" rx="66" ry="7"/>
+      <clipPath id="body-clip"><rect x="84" y="84" width="112" height="238" rx="24"/></clipPath>
       <g class="km-spot" data-place="fridge" role="button" tabindex="0" aria-label="Open the fridge">
-        <rect class="km-fridge" x="84" y="74" width="112" height="138" rx="22"/>
-        <rect class="km-handle" x="180" y="96" width="7" height="42" rx="3.5"/>
-        <g transform="rotate(-8 118 104)"><rect class="km-note" x="102" y="88" width="30" height="30" rx="3"/><path class="km-note-line" d="M108 99h18M108 106h12"/></g>
-        <rect class="km-pill" x="96" y="150" width="96" height="36" rx="18"/>
-        <text class="km-pill-t" x="144" y="168" text-anchor="middle">Fridge<tspan class="km-pill-n" dx="7" id="km-count-fridge"></tspan></text>
-        <g class="km-badge" id="km-badge-fridge"><circle cx="190" cy="152" r="13"/><text x="190" y="152"></text></g>
+        <g clip-path="url(#body-clip)"><rect class="km-fridge" x="84" y="84" width="112" height="136"/></g>
+        <rect class="km-handle" x="178" y="108" width="7" height="42" rx="3.5"/>
+        <g transform="rotate(-8 118 112)"><rect class="km-note" x="102" y="98" width="30" height="30" rx="3"/><path class="km-note-line" d="M108 109h18M108 116h12"/></g>
+        <rect class="km-pill" x="96" y="160" width="96" height="36" rx="18"/>
+        <text class="km-pill-t" x="144" y="178" text-anchor="middle">Fridge<tspan class="km-pill-n" dx="7" id="km-count-fridge"></tspan></text>
+        <g class="km-badge" id="km-badge-fridge"><circle cx="190" cy="162" r="13"/><text x="190" y="162"></text></g>
       </g>
       <g class="km-spot" data-place="freezer" role="button" tabindex="0" aria-label="Open the freezer">
-        <rect class="km-freezer" x="84" y="216" width="112" height="96" rx="22"/>
-        <rect class="km-handle" x="180" y="232" width="7" height="30" rx="3.5"/>
-        <path class="km-snow" d="M140 232v14M133 236l14 6M133 242l14-6"/>
-        <rect class="km-pill" x="96" y="262" width="96" height="34" rx="17"/>
-        <text class="km-pill-t" x="144" y="279" text-anchor="middle">Freezer<tspan class="km-pill-n" dx="7" id="km-count-freezer"></tspan></text>
-        <g class="km-badge" id="km-badge-freezer"><circle cx="190" cy="264" r="13"/><text x="190" y="264"></text></g>
+        <g clip-path="url(#body-clip)"><rect class="km-freezer" x="84" y="219" width="112" height="103"/></g>
+        <rect class="km-handle" x="178" y="236" width="7" height="32" rx="3.5"/>
+        <path class="km-snow" d="M118 240v14M111 244l14 6M111 250l14-6"/>
+        <rect class="km-pill" x="96" y="272" width="96" height="34" rx="17"/>
+        <text class="km-pill-t" x="144" y="289" text-anchor="middle">Freezer<tspan class="km-pill-n" dx="7" id="km-count-freezer"></tspan></text>
+        <g class="km-badge" id="km-badge-freezer"><circle cx="190" cy="274" r="13"/><text x="190" y="274"></text></g>
       </g>
+      <rect class="km-body-edge" x="84" y="84" width="112" height="238" rx="24"/>
+      <path class="km-seam" d="M84 219H196"/>
       <!-- pantry -->
-      <g class="km-spot" data-place="pantry" role="button" tabindex="0" aria-label="Open the pantry">
-        <ellipse class="km-leaf" cx="304" cy="52" rx="12" ry="7" transform="rotate(-24 304 52)"/>
-        <ellipse class="km-leaf2" cx="322" cy="40" rx="13" ry="7" transform="rotate(10 322 40)"/>
-        <ellipse class="km-leaf" cx="340" cy="52" rx="12" ry="7" transform="rotate(32 340 52)"/>
-        <ellipse class="km-leaf2" cx="318" cy="56" rx="11" ry="6" transform="rotate(-8 318 56)"/>
-        <path class="km-vine" d="M344 66C354 84 352 102 346 118"/><ellipse class="km-leaf2" cx="352" cy="86" rx="6" ry="3.5" transform="rotate(70 352 86)"/><ellipse class="km-leaf" cx="349" cy="104" rx="6" ry="3.5" transform="rotate(60 349 104)"/>
-        <path class="km-pot" d="M304 68h38l-4 18h-30z"/><rect class="km-pot-rim" x="300" y="63" width="46" height="8" rx="4"/>
-        <rect class="km-wood" x="214" y="84" width="124" height="218" rx="12"/>
+      <ellipse class="km-shadow" cx="276" cy="324" rx="68" ry="7"/>
+      <g class="km-spot" data-place="pantry" role="button" tabindex="0" aria-label="Open the pantry" transform="translate(0 12)">
+        <ellipse class="km-leaf" cx="304" cy="42" rx="12" ry="7" transform="rotate(-24 304 42)"/>
+        <ellipse class="km-leaf2" cx="322" cy="30" rx="13" ry="7" transform="rotate(10 322 30)"/>
+        <ellipse class="km-leaf" cx="340" cy="42" rx="12" ry="7" transform="rotate(32 340 42)"/>
+        <ellipse class="km-leaf2" cx="318" cy="46" rx="11" ry="6" transform="rotate(-8 318 46)"/>
+        <path class="km-vine" d="M344 56C354 74 352 92 346 108"/><ellipse class="km-leaf2" cx="352" cy="76" rx="6" ry="3.5" transform="rotate(70 352 76)"/><ellipse class="km-leaf" cx="349" cy="94" rx="6" ry="3.5" transform="rotate(60 349 94)"/>
+        <path class="km-pot" d="M304 58h38l-4 28h-30z"/><rect class="km-pot-rim" x="300" y="53" width="46" height="8" rx="4"/>
+        <rect class="km-wood" x="214" y="84" width="124" height="226" rx="12"/>
         <rect class="km-wood-dark" x="222" y="94" width="108" height="62" rx="6"/>
         <rect class="km-jar-lid" x="236" y="102" width="22" height="6" rx="3"/><rect class="km-jar" x="234" y="107" width="26" height="33" rx="7"/>
         <rect class="km-jar-lid red" x="270" y="112" width="20" height="6" rx="3"/><rect class="km-jar red" x="268" y="117" width="24" height="23" rx="7"/>
@@ -119,14 +132,14 @@
         <rect class="km-bowl" x="232" y="208" width="38" height="12" rx="6"/><rect class="km-bowl b" x="237" y="199" width="28" height="11" rx="5.5"/>
         <rect class="km-tub" x="286" y="198" width="34" height="22" rx="5"/><rect class="km-tub-lid" x="284" y="195" width="38" height="6" rx="3"/>
         <rect class="km-wood" x="218" y="224" width="116" height="6" rx="2"/>
-        <rect class="km-door" x="222" y="232" width="50" height="64" rx="6"/><rect class="km-door" x="278" y="232" width="52" height="64" rx="6"/>
+        <rect class="km-door" x="222" y="232" width="50" height="70" rx="6"/><rect class="km-door" x="278" y="232" width="52" height="70" rx="6"/>
         <circle class="km-knob" cx="264" cy="262" r="3.5"/><circle class="km-knob" cx="286" cy="262" r="3.5"/>
         <rect class="km-pill" x="226" y="172" width="100" height="36" rx="18"/>
         <text class="km-pill-t" x="276" y="190" text-anchor="middle">Pantry<tspan class="km-pill-n" dx="7" id="km-count-pantry"></tspan></text>
         <g class="km-badge" id="km-badge-pantry"><circle cx="324" cy="174" r="13"/><text x="324" y="174"></text></g>
       </g>
       <!-- rug, lying flat on the floor -->
-      <clipPath id="rug-clip"><path d="M170 337H256L280 370H146Z"/></clipPath><g class="km-rug-g"><path class="km-rug-a" d="M170 337H256L280 370H146Z"/><g clip-path="url(#rug-clip)"><path class="km-rug-s" d="M176.1 337L155.6 370"/><path class="km-rug-s" d="M188.4 337L174.7 370"/><path class="km-rug-s" d="M200.7 337L193.9 370"/><path class="km-rug-s" d="M213.0 337L213.0 370"/><path class="km-rug-s" d="M225.3 337L232.1 370"/><path class="km-rug-s" d="M237.6 337L251.3 370"/><path class="km-rug-s" d="M249.9 337L270.4 370"/><path class="km-rug-s h" d="M165.2 343.6H260.8"/><path class="km-rug-s h" d="M159.2 351.9H266.8"/><path class="km-rug-s h" d="M152.0 361.8H274.0"/></g><path class="km-rug-edge" d="M170 337H256L280 370H146Z"/></g>
+      <clipPath id="rug-clip"><path d="M166 346H258L286 382H138Z"/></clipPath><path class="km-rug-a" d="M166 346H258L286 382H138Z"/><g clip-path="url(#rug-clip)"><path class="km-rug-s" d="M172.6 346L148.6 382"/><path class="km-rug-s" d="M185.7 346L169.7 382"/><path class="km-rug-s" d="M198.9 346L190.9 382"/><path class="km-rug-s" d="M212.0 346L212.0 382"/><path class="km-rug-s" d="M225.1 346L233.1 382"/><path class="km-rug-s" d="M238.3 346L254.3 382"/><path class="km-rug-s" d="M251.4 346L275.4 382"/><path class="km-rug-s h" d="M159.8 353.9H264.2"/><path class="km-rug-s h" d="M152.6 363.3H271.4"/><path class="km-rug-s h" d="M144.2 374.1H279.8"/></g><path class="km-rug-edge" d="M166 346H258L286 382H138Z"/>
     </svg>
 
     <div id="empty" class="empty" hidden>
@@ -269,6 +282,6 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>

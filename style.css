@@ -102,11 +102,12 @@ form input,form select{width:100%;min-height:46px;padding:0 14px;border-radius:1
 .km-tile{fill:none;stroke:var(--km-tile);stroke-width:1.5}
 .km-frame{fill:var(--km-frame)}.km-paper{fill:var(--km-paper)}.km-tomato{fill:#E5533B}
 .km-cord{fill:none;stroke:var(--km-cord);stroke-width:2.5}
-.km-lamp{fill:var(--km-lamp)}.km-bulb{fill:#FFE9A8}
+.km-lamp{fill:var(--km-lamp)}.km-lamp-hi{fill:rgba(255,255,255,.28)}.km-lamp-rim{fill:var(--km-lamp);filter:brightness(.85)}.km-lamp-cap{fill:var(--km-cord)}.km-glow{fill:#FFE2A0;opacity:.38}.km-bulb{fill:#FFF1C4}
 .km-leaf{fill:var(--km-leaf)}.km-leaf2{fill:var(--km-leaf2)}.km-pot{fill:var(--km-pot)}
 .km-vine{fill:none;stroke:var(--km-leaf);stroke-width:3;stroke-linecap:round}
 .km-fridge{fill:var(--km-fridge)}
-.km-seam{fill:none;stroke:var(--km-seam);stroke-width:3}
+.km-seam{fill:none;stroke:var(--km-edge);stroke-width:3;pointer-events:none}
+.km-body-edge{fill:none;stroke:var(--km-edge);stroke-width:2.5;pointer-events:none}
 .km-handle{fill:var(--km-handle)}
 .km-note{fill:var(--km-note)}.km-note-line{fill:none;stroke:rgba(90,60,20,.35);stroke-width:2;stroke-linecap:round}
 .km-freezer{fill:var(--km-freezer)}
