@@ -92,6 +92,7 @@
     sb.auth.onAuthStateChange(function (ev, session) { if (ev === 'SIGNED_OUT') show('login'); });
   }
 
+  $('#show-pw').addEventListener('change', function () { $('#password').type = this.checked ? 'text' : 'password'; });
   var HOUSEHOLD = 'michelle.valentes@gmail.com'; // the shared household account; people only type the password
   $('#login-form').addEventListener('submit', async function (e) {
     e.preventDefault();
