@@ -84,13 +84,13 @@ form input,form select{width:100%;min-height:46px;padding:0 14px;border-radius:1
 /* top bar */
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;margin:0 -16px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--bg)}
 .top-text{flex:1;min-width:0}
-.top h1{font:800 21px/1.1 var(--font-head);color:var(--title);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1{font:800 19px/1.1 var(--font-head);color:var(--title);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .summary{font-size:14px;color:var(--ink-2);margin-top:2px}
 .back-btn{flex:none;width:40px;height:40px;margin-right:-2px;border-radius:50%;border:0;background:var(--gold-soft);color:var(--gold);display:grid;place-items:center}
 .back-btn svg{width:22px;height:22px;stroke-width:2.6}
 .art{display:inline-grid;place-items:center}
 .art svg{width:100%;height:100%;fill:none;stroke:none}
-.head-art{width:56px;height:53px;flex:none}
+.head-art{width:50px;height:48px;flex:none}
 .art img{width:100%;height:100%;object-fit:contain;display:block}
 .add-btn{flex:none;display:inline-flex;align-items:center;gap:4px;height:42px;padding:0 15px 0 11px;border:0;border-radius:999px;background:linear-gradient(#E4682A,#D3531C);color:#fff;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(90,35,15,.22)}
 .add-btn svg{width:18px;height:18px;stroke-width:2.8}
