@@ -19,11 +19,11 @@
   --c-pantry:#EBDFD0;--c-pantry-ink:#7A5A38;--c-sweets:#F6DDE3;--c-sweets-ink:#9A3C5C;
   --c-drinks:#D9E8E4;--c-drinks-ink:#2F6B63;--c-other:#EDE5DC;--c-other-ink:#7D665B;
 
-  --km-wall:#F7E3D2;--km-floor:#F2D5BC;--km-tile:#E8C5A6;--km-fridge:#FFFDF9;--km-freezer:#DCE9EF;--km-edge:#D9BFA8;
-  --km-handle:#BFA08A;--km-seam:#E6D3C3;--km-wood:#E0A26C;--km-wood-dark:#C98852;--km-door:#D99759;--km-knob:#8A5430;
-  --km-pot:#D9683F;--km-leaf:#6FA05A;--km-leaf2:#4F8A4C;--km-lamp:#D4673A;--km-cord:#B99880;--km-frame:#D9854F;--km-paper:#FFF4E4;
-  --km-note:#F7D86E;--km-rug-a:#F4C987;--km-rug-b:rgba(255,255,255,.4);--km-pill:#FFFDF9;--km-pill-edge:#8A6B5C;--km-shadow:rgba(90,50,30,.14);
-  --km-jar:#F2B84B;--km-jar-lid:#C98A1E;--km-bowl:#FFF1DC;--km-tub:#A8C79A;
+  --km-wall:#FCEBDD;--km-floor:#F8D9C2;--km-tile:#EDC6A8;--km-fridge:#FFFBF4;--km-freezer:#D3E5F5;--km-edge:#8A4A2E;--km-line:#8A4A2E;
+  --km-handle:#CFA582;--km-seam:#8A4A2E;--km-wood:#F7B97F;--km-wood-dark:#CC8450;--km-door:#F9C691;--km-knob:#8A4A2E;
+  --km-pot:#E4703F;--km-leaf:#7FB04A;--km-leaf2:#5E9A3C;--km-lamp:#E4572E;--km-cord:#9A5B36;--km-frame:#E4793E;--km-paper:#FFF4E4;
+  --km-note:#FBD76A;--km-rug-a:#F7C77A;--km-rug-b:rgba(255,255,255,.45);--km-pill:#FFFFFF;--km-pill-edge:#E6B999;--km-shadow:rgba(138,74,46,.15);
+  --km-jar:#F2B84B;--km-jar-lid:#C98A1E;--km-bowl:#FFF1DC;--km-tub:#A8C79A;--km-feet:#9A5B36;--km-shelf-top:#FBD7A6;--km-glass:#FFF7EA;
 
   --font-head:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif;
   --font:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -38,11 +38,11 @@
   --c-dairy:#3B3016;--c-dairy-ink:#EBCB67;--c-meals:#432A1B;--c-meals-ink:#F2A574;
   --c-pantry:#36291F;--c-pantry-ink:#D3B48C;--c-sweets:#41212F;--c-sweets-ink:#F09CC3;
   --c-drinks:#1D3330;--c-drinks-ink:#8FD6CC;--c-other:#2F2420;--c-other-ink:#B39E91;
-  --km-wall:#2E201A;--km-floor:#3A281F;--km-tile:#4A3328;--km-fridge:#3F2F27;--km-freezer:#2F3B41;--km-edge:#5A4538;
-  --km-handle:#85695A;--km-seam:#52403A;--km-wood:#8A5A38;--km-wood-dark:#6C4529;--km-door:#7D5030;--km-knob:#D9A878;
-  --km-pot:#B85A38;--km-leaf:#5E8E50;--km-leaf2:#477C44;--km-lamp:#C0643A;--km-cord:#7A6150;--km-frame:#B8703F;--km-paper:#4A382E;
-  --km-note:#D9BC58;--km-rug-a:#B88A55;--km-rug-b:rgba(255,255,255,.18);--km-pill:#FFF6EC;--km-pill-edge:#E7CDBB;--km-shadow:rgba(0,0,0,.35);
-  --km-jar:#D9A23C;--km-jar-lid:#A8751A;--km-bowl:#EBD6BC;--km-tub:#7F9C73;
+  --km-wall:#2E201A;--km-floor:#3A281F;--km-tile:#4A3328;--km-fridge:#4A3A31;--km-freezer:#33444F;--km-edge:#D9A47F;--km-line:#D9A47F;
+  --km-handle:#8F7260;--km-seam:#D9A47F;--km-wood:#9A6339;--km-wood-dark:#6C4529;--km-door:#A86C40;--km-knob:#F0C9A0;
+  --km-pot:#C0603A;--km-leaf:#6A9A4C;--km-leaf2:#4F8040;--km-lamp:#D0583A;--km-cord:#8A6A58;--km-frame:#C77A44;--km-paper:#4A382E;
+  --km-note:#D9BC58;--km-rug-a:#B88A55;--km-rug-b:rgba(255,255,255,.2);--km-pill:#FFF6EC;--km-pill-edge:#E7CDBB;--km-shadow:rgba(0,0,0,.35);
+  --km-jar:#D9A23C;--km-jar-lid:#A8751A;--km-bowl:#EBD6BC;--km-tub:#7F9C73;--km-feet:#7A4A2C;--km-shelf-top:#B98350;--km-glass:#E9DBC8;
   color-scheme:dark;
 }}
 
@@ -96,7 +96,7 @@ form input,form select{width:100%;min-height:46px;padding:0 14px;border-radius:1
 
 /* the kitchen drawing */
 #home{padding-bottom:28px}
-.kitchen-map{width:100%;height:auto;display:block;margin:2px 0 0;stroke:none;stroke-width:0}
+.kitchen-map{width:100%;height:auto;max-height:calc(100dvh - 112px);display:block;margin:2px 0 0;stroke:none;stroke-width:0}
 .kitchen-map text{stroke:none;font-family:var(--font-head)}
 .km-wall{fill:var(--km-wall)}.km-floor{fill:var(--km-floor)}
 .km-tile{fill:none;stroke:var(--km-tile);stroke-width:1.5}
@@ -262,3 +262,25 @@ form input,form select{width:100%;min-height:46px;padding:0 14px;border-radius:1
 .soon-place{display:block;font-size:12px;font-weight:600;color:var(--ink-2)}
 .soon-none{text-align:center;padding:26px 10px 14px}
 #soon-close{position:absolute;top:12px;right:10px}
+
+/* kitchen drawing v3 */
+.kitchen-map .ol{stroke:var(--km-line);stroke-width:2.5;stroke-linejoin:round}
+.km-body-edge{stroke-width:3.2!important}
+.km-feet{fill:var(--km-feet)}
+.km-shelf-top{fill:var(--km-shelf-top)}
+.km-glass{fill:var(--km-glass)}
+.km-lid{fill:#F6DDB0}
+.km-bag{fill:#FFF3DC}
+.km-sparkle{fill:none;stroke:#E4793E;stroke-width:3.4;stroke-linecap:round}
+.km-sparkle.y{stroke:#F6C23E}
+.km-paper2{fill:#FFF4DC}.km-pin{fill:#E4703F}
+.km-check{fill:none;stroke:#5E9A3C;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.km-line{fill:none;stroke:#E8B98E;stroke-width:2.4;stroke-linecap:round}
+.km-heart{fill:none;stroke:#E4703F;stroke-width:2.6;stroke-linejoin:round}
+.ico-g{fill:none;stroke:#5E9A3C;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ico-b{fill:none;stroke:#2F9BE0;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ico-o{fill:#F7C27A;stroke:#C9772E;stroke-width:2.2;stroke-linejoin:round}
+.km-pill{stroke-width:2.4}
+.km-pill-t{font-size:18px;text-anchor:start}
+.km-pill-n{font-size:20px}
+.km-glow{opacity:.5}
