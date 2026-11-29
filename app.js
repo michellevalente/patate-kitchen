@@ -31,7 +31,7 @@
     if (n === 1) return '<span class="tag warn">Tomorrow</span>';
     if (n <= 3) return '<span class="tag warn">' + n + ' days</span>';
     var p = s.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]);
-    return '<span class="tag ok">' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</span>';
+    return '<span class="tag">Use by ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</span>';
   }
   function nsBadge(g) { g = String(g || '').toLowerCase(); return /^[a-e]$/.test(g) ? '<span class="ns ns-' + g + '" title="Nutri-Score ' + g.toUpperCase() + '">' + g.toUpperCase() + '</span>' : ''; }
   /* ---------- types of food ---------- */
@@ -171,13 +171,16 @@
   function render() {
     window.kitchenItems = items.slice();
     var soon = sorted(items.filter(function (i) { var n = daysLeft(i.expiry); return n !== null && n <= 3; }));
-    $('#summary').textContent = items.length ? items.length + ' item' + (items.length === 1 ? '' : 's') + (soon.length ? ' · ' + soon.length + ' to eat soon' : ' · nothing urgent') : '';
+    var summary = function (list, s) {
+      if (!list.length) return 'Nothing here yet';
+      return list.length + ' item' + (list.length === 1 ? '' : 's') + (s ? ', ' + s + ' to eat soon' : ', nothing urgent');
+    };
 
     // kitchen drawing
     Object.keys(PLACES).forEach(function (p) {
       var inPlace = items.filter(function (i) { return i.place === p; });
       var n = inPlace.length, s = soonCount(inPlace);
-      $('#km-count-' + p).textContent = n === 0 ? 'Empty' : n + ' item' + (n === 1 ? '' : 's');
+      $('#km-count-' + p).textContent = n === 0 ? 'Empty' : n + (p === 'fridge' ? (n === 1 ? ' item' : ' items') : '');
       var badge = $('#km-badge-' + p);
       badge.style.display = s ? '' : 'none';
       badge.querySelector('text').textContent = p === 'freezer' ? s + ' soon' : s + ' to eat soon';
@@ -192,13 +195,21 @@
     }).join('');
     $('#empty').hidden = items.length > 0;
 
-    // inside one place
-    $('#home').hidden = view !== 'home';
-    $('#place-view').hidden = view === 'home';
-    if (view === 'home') return;
+    // header + inside one place
+    var home = view === 'home';
+    $('#home').hidden = !home;
+    $('#place-view').hidden = home;
+    $('#back').hidden = home;
+    $('#signout').hidden = !home;
+    document.body.dataset.view = view;
+    if (home) {
+      $('#page-title').textContent = "Patate's kitchen";
+      $('#summary').textContent = items.length ? summary(items, soon.length) : '';
+      return;
+    }
     var list = sorted(items.filter(function (i) { return i.place === view; }));
-    $('#place-title').textContent = PLACES[view];
-    $('#place-count').textContent = list.length ? list.length + ' item' + (list.length === 1 ? '' : 's') : '';
+    $('#page-title').textContent = PLACES[view];
+    $('#summary').textContent = summary(list, soonCount(list));
     var groups = {};
     list.forEach(function (it) { var c = catOf(it); (groups[c] = groups[c] || []).push(it); });
     $('#list').innerHTML = CATS.filter(function (c) { return groups[c[0]]; }).map(function (c) {
