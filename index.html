@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 </head>
 <body>
 
@@ -211,18 +211,25 @@
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script>
-/* keep installed copies fresh: if a newer version is published, reload once to get it */
+/* keep installed copies fresh: check for a newer version on open and every time the app comes back to the screen */
 (function(){try{
   var m=document.querySelector('script[src*="app.js"]'); var cur=m&&(m.getAttribute('src').match(/v=(\d+)/)||[])[1];
   if(!cur||!window.fetch)return;
-  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-    var n=(t.match(/app\.js\?v=(\d+)/)||[])[1];
-    if(n&&n!==cur&&sessionStorage.getItem('upd')!==n){sessionStorage.setItem('upd',n);location.replace(location.pathname+'?r='+Date.now()+location.hash);}
-  }).catch(function(){});
+  var last=0;
+  function check(){
+    if(Date.now()-last<20000)return; last=Date.now();
+    fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+      var n=(t.match(/app\.js\?v=(\d+)/)||[])[1];
+      if(n&&+n>+cur){var k='upd'+n,c=+(sessionStorage.getItem(k)||0);if(c<2){sessionStorage.setItem(k,c+1);location.replace(location.pathname+'?r='+Date.now()+location.hash);}}
+    }).catch(function(){});
+  }
+  check();
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check();});
+  window.addEventListener('pageshow',function(e){if(e.persisted)check();});
 }catch(e){}})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>
