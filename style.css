@@ -1,15 +1,15 @@
 /* Patate's Kitchen — warm cream, roasted brown, terracotta */
 :root{
-  --bg:#FEF4EC;          /* warm cream */
-  --card:#FFFBF6;
-  --ink:#3B2A24;         /* roasted brown */
-  --ink-2:#8A6240;
-  --line:#EBDACB;
-  --pine:#A4482B;        /* deep terracotta: links, focus */
-  --gold:#D85C21;        /* terracotta orange: the one action colour */
-  --title:#5A2A0C;
+  --bg:#FCF7F3;          /* warm cream */
+  --card:#FFFFFF;
+  --ink:#1F2622;         /* roasted brown */
+  --ink-2:#8A877C;
+  --line:#E7E1D7;
+  --pine:#294839;        /* deep terracotta: links, focus */
+  --gold:#294839;        /* terracotta orange: the one action colour */
+  --title:#1F2622;
   --gold-ink:#FFFFFF;
-  --gold-soft:#FCDFCB;
+  --gold-soft:#EEE8DE;
   --warn:#955A0C;--warn-soft:#FBE7C6;
   --bad:#B3261E;--bad-soft:#F9DCD6;
   --ok:#52703A;--ok-soft:#E3EBD3;
@@ -26,8 +26,8 @@
   --km-note:#FBD76A;--km-rug-a:#F7C77A;--km-rug-b:rgba(255,255,255,.45);--km-pill:#FFFFFF;--km-pill-edge:#E6B999;--km-shadow:rgba(138,74,46,.15);
   --km-jar:#F2B84B;--km-jar-lid:#C98A1E;--km-bowl:#FFF1DC;--km-tub:#A8C79A;--km-feet:#9A5B36;--km-shelf-top:#FBD7A6;--km-glass:#FFF7EA;
 
-  --font-head:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif;
-  --font:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --font-head:"Inter","Segoe UI",system-ui,sans-serif;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
 }
 
@@ -68,17 +68,17 @@ form input,form select{width:100%;min-height:46px;padding:0 14px;border-radius:1
 /* top bar */
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:6px;margin:0 -16px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--bg)}
 .top-text{flex:1;min-width:0}
-.top h1{font:800 17.5px/1.1 var(--font-head);color:var(--title);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.summary{font-size:13px;color:var(--ink-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1{font:800 19px/1.15 var(--font-head);color:var(--title);letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.summary{font-size:13.5px;font-weight:500;color:var(--ink-2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .back-btn{flex:none;width:40px;height:40px;margin-right:-2px;border-radius:50%;border:0;background:var(--gold-soft);color:var(--gold);display:grid;place-items:center}
 .back-btn svg{width:22px;height:22px;stroke-width:2.6}
 .art{display:inline-grid;place-items:center}
 .art svg{width:100%;height:100%;fill:none;stroke:none}
-.head-art{width:44px;height:42px;flex:none}
+.head-art{width:37px;height:46px;flex:none}
 .art img{width:100%;height:100%;object-fit:contain;display:block}
-.add-btn{flex:none;display:inline-flex;align-items:center;gap:3px;height:38px;padding:0 13px 0 9px;border:0;border-radius:999px;background:linear-gradient(#E4682A,#D3531C);color:#fff;font-weight:800;font-size:14.5px;box-shadow:0 3px 0 rgba(90,35,15,.22)}
-.add-btn svg{width:16px;height:16px;stroke-width:2.8}
-.add-btn:active{transform:translateY(1px);box-shadow:none}
+.add-btn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:48px;height:46px;padding:0;border:0;border-radius:14px;background:var(--gold);color:#fff;font-weight:700;font-size:11.5px;line-height:1}
+.add-btn svg{width:18px;height:18px;stroke-width:2.6}
+.add-btn:active{transform:translateY(1px)}
 
 /* eat soon: a row of small cards under the drawing */
 .soon{margin-top:16px}
@@ -199,9 +199,9 @@ form input,form select{width:100%;min-height:46px;padding:0 14px;border-radius:1
 .link-btn{display:block;margin:18px auto 0;padding:10px 16px;border:0;background:none;color:var(--ink-2);font-size:14px;font-weight:700}
 
 /* eat soon: clock button in the top bar + list sheet */
-.soon-btn{position:relative;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--gold-soft);color:#F76048;display:grid;place-items:center}
-.soon-btn svg{width:20px;height:20px;stroke-width:2.2}
-.soon-n{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#D4270B;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.soon-btn{position:relative;flex:none;width:46px;height:46px;border-radius:14px;border:0;background:var(--gold-soft);color:var(--ink);display:grid;place-items:center}
+.soon-btn svg{width:22px;height:22px;stroke-width:2}
+.soon-n{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#C05B3A;color:#fff;font-size:11.5px;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .soon-sheet-card h2{font:800 20px/1.2 var(--font-head);margin:6px 40px 2px 0}
 .soon-sub{margin-bottom:8px}
 .soon-list{list-style:none;margin:0;padding:0}
@@ -214,15 +214,19 @@ form input,form select{width:100%;min-height:46px;padding:0 14px;border-radius:1
 
 
 /* the kitchen: the illustration with live numbers on top */
-.scene{position:relative;width:100%;max-width:calc((100dvh - 110px) * .614);margin:2px auto 0;border-radius:5.4% / 3.3%;overflow:hidden;line-height:0;-webkit-user-select:none;user-select:none}
+.scene{position:relative;width:100%;max-width:calc((100dvh - 120px) * .766);margin:6px auto 0;line-height:0;-webkit-user-select:none;user-select:none}
 .scene img{display:block;width:100%;height:auto;pointer-events:none}
 .scene .over{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:none}
 .scene .hot{fill:transparent;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .scene .hot:active{fill:rgba(255,255,255,.18)}
 .scene .hot:focus-visible{stroke:var(--pine);stroke-width:5}
-.s-t{font-family:var(--font-head);font-weight:800;font-size:39px;fill:#4B2410;dominant-baseline:central;pointer-events:none}
-.s-n{font-size:46px}
+.s-t{display:none}
+.s-n{font-family:var(--font-head);font-weight:600;font-size:55px;fill:#1F2622;text-anchor:end;pointer-events:none}
 .s-badge{pointer-events:none}
-.s-badge circle{fill:#D4270B;stroke:#fff;stroke-width:5}
-.s-badge text{font-family:var(--font);font-weight:800;font-size:38px;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.s-badge circle{fill:#C05B3A;stroke:#fff;stroke-width:4}
+.s-badge text{font-family:var(--font);font-weight:700;font-size:28px;fill:#fff;text-anchor:middle;dominant-baseline:central}
 
+
+.ask-icon{width:38px;height:38px;border-radius:12px}
+.ask-icon svg{width:18px;height:18px;fill:currentColor;stroke:none}
+.top{gap:7px}
